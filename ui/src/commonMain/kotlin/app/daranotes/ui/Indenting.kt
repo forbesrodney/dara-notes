@@ -4,15 +4,18 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 
 // Tab and Shift+Tab in the editor, as in other Markdown editors: Tab indents the selected
-// lines, or the list item the cursor is on, and otherwise types a tab; Shift+Tab outdents.
-// Indenting is always with spaces, since a tab character means different widths to
-// different Markdown tools.
+// lines, or the list item the cursor is on, and otherwise types spaces to the next tab stop;
+// Shift+Tab outdents. The app never types a tab character, since it means different widths
+// to different Markdown tools (and markdownlint flags it, MD010).
 
 private val listMarker = Regex("""^[ \t]*([-*+]|\d{1,9}[.)])[ \t]+""")
 
+/** Tab stops for Tab outside a list: every 4 columns. */
+private const val TAB_STOP = 4
+
 /**
  * What Tab does: indents the lines a selection touches, or nests the list item the cursor
- * is on; anywhere else, types a tab at the cursor.
+ * is on; anywhere else, types spaces up to the next tab stop (every [TAB_STOP] columns).
  */
 fun TextFieldValue.tab(): TextFieldValue {
     if (!selection.collapsed) return indentLines()
@@ -20,7 +23,12 @@ fun TextFieldValue.tab(): TextFieldValue {
     val lineStart = text.lastIndexOf('\n', c - 1) + 1
     val lineEnd = text.indexOf('\n', c).let { if (it < 0) text.length else it }
     if (listMarker.containsMatchIn(text.substring(lineStart, lineEnd))) return indentLines()
-    return TextFieldValue(text.substring(0, c) + "\t" + text.substring(c), TextRange(c + 1))
+    // The cursor's column, counting a tab character already in the line as reaching the
+    // next stop, as editors show it.
+    var column = 0
+    for (i in lineStart until c) column = if (text[i] == '\t') (column / TAB_STOP + 1) * TAB_STOP else column + 1
+    val spaces = " ".repeat(TAB_STOP - column % TAB_STOP)
+    return TextFieldValue(text.substring(0, c) + spaces + text.substring(c), TextRange(c + spaces.length))
 }
 
 /** The lines the cursor or selection touches, indented one level. */

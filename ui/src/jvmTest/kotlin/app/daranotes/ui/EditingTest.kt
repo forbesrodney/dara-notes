@@ -63,10 +63,13 @@ class EditingTest {
         indent("[- a\n\n- b\n]- c", "  [- a\n\n  - b\n]- c")
     }
 
-    @Test fun tabTypesATabOutsideListsAndSelections() {
-        indent("some |text", "some \t|text")
-        indent("|", "\t|")
-        indent("- a\n  more |text", "- a\n  more \t|text") // under an item, but not one
+    @Test fun tabTypesSpacesToTheNextStopOutsideListsAndSelections() {
+        indent("|", "    |")
+        indent("some |text", "some    |text")
+        indent("abcd|e", "abcd    |e") // at a stop: a whole stop
+        indent("first line\nx|y", "first line\nx   |y") // columns count from the cursor's line
+        indent("\tab|c", "\tab  |c") // a tab already in the line reaches the next stop
+        indent("- a\n  more |text", "- a\n  more  |text") // under an item, but not one
     }
 
     @Test fun tabIndentsSelectedLinesThatAreNotListItemsByFour() {
