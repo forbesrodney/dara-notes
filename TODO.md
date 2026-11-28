@@ -106,13 +106,12 @@ Not all of these will become reality.
       it only lists them, a few lines
     - iPad (hold Cmd): a `UIKeyCommand` would run the shortcut itself instead of the editor,
       so it needs a way to list them without taking the keys, or to pass them on to the editor
-  - [ ] editor: never insert a hard tab (markdownlint's MD010 flags them, and tools disagree on
-    their width); Tab should always type spaces
-    - today Tab outside a list or selection types a tab character (`TextFieldValue.tab()` in
-      `Indenting.kt`); indenting lines and list items already uses spaces
-    - decide the rules later: how many spaces (the note's indent unit, 2 or 4, or to the next
-      tab stop), and what Tab does mid-line
-    - maybe also turn tabs into spaces in pasted text, and offer a fix for existing tabs
+  - [ ] editor: more Tab work (after launch); Tab already types spaces, never a tab character,
+    to the next 4-column stop outside a list or selection (`TextFieldValue.tab()` in
+    `Indenting.kt`)
+    - a more context-aware width: the note's indent unit (2 or 4) rather than a fixed 4
+    - tab characters already in notes: offer a fix (markdownlint's MD010 flags them, if enabled)
+    - pasted text with tabs: turn them into spaces (markdownlint flags those too, for now)
   - [ ] guess the Git username from the remote URL (about half a day)
     - show it as the Username field's hint, and use it when the field is left blank (today blank means `git`)
     - a username in the URL (`https://user@bitbucket.org/...`, as Bitbucket's clone URLs have) is the login
