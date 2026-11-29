@@ -197,6 +197,7 @@ Not all of these will become reality.
       keep field definitions close to a JSON Schema subset so a library stays possible
     - Obsidian's Modal Form keeps forms in plugin settings, nothing to be compatible with;
       front matter values work with Obsidian properties and Dataview
+  - [ ] list Dara Notes on <https://markdownlist.com/submit>
 
 ## Known Issues
 
@@ -209,13 +210,36 @@ Not all of these will become reality.
     Esc goes Back on the first press
   - closing the dialog when its field loses focus would work, but would also close it at the
     wrong times (switching apps); check again after Compose updates
-- editor: Down arrow skips an empty line when the cursor isn't at the start of its line; it
-  should land on the empty line, as Down from the line's first column does (fix after the
-  current build clears Apple's review)
-  - first seen on the iPhone, with two empty lines at the end of the note: Down skipped the first and landed
-    on the last one, so it isn't just hunting for a line long enough for the column
-  - check which platforms do it, whether it happens mid-note too, and whether Up skips an
-    empty line the same way
+- iOS: with a hardware keyboard, Up and Down arrows skip empty lines (fix after the current
+  build clears Apple's review)
+  - the test note (each `.` is an empty line; the last one is where the note ends):
+
+    ```markdown
+    # blah
+    .
+    * wtf
+    * ffff
+    .
+    .
+    ffxxff     ffff       dddd
+    .
+    .
+    ```
+
+  - Down: from the middle of the `ffxxff` line, Down almost always skips the first empty
+    line and lands at the start of the last one
+  - Up: from the empty last line, Up often jumps to the start of the very first line
+    (`# blah`), past everything in between
+  - everywhere else in the note, including the empty lines after `* ffff`, Up and Down move
+    a line at a time, so it seems tied to the empty lines at the end of the note
+  - only iOS does it: the same note on macOS and Android moves a line at a time (Windows and
+    Linux not tried, but they share the macOS desktop code)
+- a brief flash when a new view opens (a note, the preview, Settings and so on), before the
+  view draws
+  - check which platforms and which views do it, and what shows in the flash (a blank or
+    wrongly colored frame, or the old view)
+  - on the desktop, the preview's first draw in the JavaFX web view flashed before; that may
+    be one cause, but not all of them
 
 ## Not Planned
 
