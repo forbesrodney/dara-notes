@@ -112,6 +112,19 @@ Not all of these will become reality.
     - a more context-aware width: the note's indent unit (2 or 4) rather than a fixed 4
     - tab characters already in notes: offer a fix (markdownlint's MD010 flags them, if enabled)
     - pasted text with tabs: turn them into spaces (markdownlint flags those too, for now)
+  - [ ] editor: a live preview mode, as in Obsidian, where the note looks formatted while you
+    edit it (after launch)
+    - in steps, each useful on its own:
+      - styled source: headings larger, bold and italic shown as such, links, code and quotes
+        styled, with the Markdown markers dimmed but still there (annotated text in the
+        editor; the text itself doesn't change)
+      - markers hidden except on the line (or block) with the cursor, as Obsidian does; needs
+        careful cursor and selection mapping, and must not break typing, undo or the
+        markdownlint and spelling underlines
+      - checkboxes tappable in the editor; maybe images, math and Mermaid shown inline (hard:
+        they need the web view the preview uses)
+    - a setting to choose source or live preview, keeping today's source editing as it is
+    - large notes: styling has to keep up with typing
   - [ ] guess the Git username from the remote URL (about half a day)
     - show it as the Username field's hint, and use it when the field is left blank (today blank means `git`)
     - a username in the URL (`https://user@bitbucket.org/...`, as Bitbucket's clone URLs have) is the login
@@ -119,6 +132,15 @@ Not all of these will become reality.
     - GitHub and Azure DevOps ignore the username with a token, so keep sending `git` there (maybe show 'git' and make read-only);
       it matters for Bitbucket and maybe Gitea/Forgejo
     - a wrong guess needs a clear sync error ("check the username and token")
+  - [ ] simpler repository setup for people new to Git (from an iOS tester; after launch)
+    - first run: two choices, "Keep notes on this device" (set up in one tap, no fields) and
+      "Sync with a Git repository" (today's fields)
+    - after setup, the Repository tab shows the Git fields only for a synced repository; for
+      a local one, it says the notes are on this device only, with a way to start syncing
+    - first, a safe way from local-only to synced: as the code reads, setting a remote URL on
+      a local repository goes through "Save & re-clone", which deletes the local notes (check
+      this on the emulator); instead, add the remote to the existing repository and push,
+      handling a remote that's empty and one that already has notes
   - [ ] settings: pick a folder (Folder for new notes, Daily notes folder) with a folder picker
     instead of typing its path
     - the folders are inside the repository, so the picker must stay in the repository and
@@ -139,9 +161,19 @@ Not all of these will become reality.
     - needs a query parser and an index of front matter, tags, tasks and inline fields (`key:: value`)
     - a week or two for a small subset; full compatibility (including DataviewJS) isn't realistic
     - ask which queries people actually use before starting
-    - "#wifi && #hacking WHERE note created Date > 2010" could maybe be working into the search box
-    - carry forward of uncompleted tasks could maybe be added to template front matter
-      - when checked/unchecked, it would need to search back and check/uncheck all old tasks of the same name
+    - "#wifi && #hacking WHERE note created Date > 2010" could maybe be worked into the search box
+  - [ ] carry unchecked tasks over to the next daily note (asked for by an iOS tester, a
+    longtime Obsidian user; after launch)
+    - simplest: when today's daily note is created, copy the unchecked tasks from the most
+      recent earlier daily note (as Obsidian's Rollover Daily Todos plugin does); today's
+      note is then the live list, so nothing needs to search back later
+    - a setting or template front matter option turns it on; maybe a choice to move the tasks
+      (removing them from the old note) rather than copy, so old notes don't show them open
+    - care needed: nested tasks, tasks under headings, and moving out of an old note that's
+      also being edited on another device
+    - other ways: search back and check off older copies of the same task when one is checked
+      (gets ugly), or a Tasks screen listing unchecked tasks across notes and checking them
+      in place (cleaner, but bigger, and overlaps Dataview)
   - [ ] graph view on small phones: a pinch that starts on a node drags the node instead of zooming
     (each node's touch area is at least 14 points across, so on a crowded graph they cover a lot of the screen)
     - zoom in and out buttons (+ and -) in the graph's toolbar, beside the fit button (about half a day)
