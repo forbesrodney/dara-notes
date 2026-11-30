@@ -1,6 +1,31 @@
 <!-- cSpell:ignore markdownlint -->
 # TODO
 
+## Before Launch
+
+- [ ] App Store: set the EU Digital Services Act trader status, or the app isn't listed in
+  the EU (App Information > App Store Regulations and Permits, or Business > Agreements >
+  Compliance)
+  - a trader's address, phone and email show on the EU store pages, which anyone can open
+    on the web; get an address that isn't home first
+    - a mailbox with a street address (UPS Store or a virtual mailbox) is likely the safest;
+      a plain PO Box may not be accepted, so check Apple's DSA FAQ first
+    - a registered agent's address, if the business has one
+    - if the account is an organization, the address may come from the D-U-N-S record;
+      check what the page fills in, and update D-U-N-S too if it shows home
+  - Apple's verification has taken weeks for some (the app is off the EU store meanwhile),
+    so start well before launch
+- [ ] rewrite the website
+- [ ] list Dara Notes on <https://markdownlist.com/submit>
+
+## After Launch
+
+- [ ] App Store: fill in App Accessibility (sidebar, under App Store) for iPhone, iPad and
+  Mac; it opens only once the app is on the store
+  - tick Dark Interface and Differentiate Without Color Alone
+  - add others (Larger Text, VoiceOver, Voice Control and so on) only after testing them
+  - an Accessibility URL is optional; add one if the website gets an accessibility page
+
 ## Future Ideas/Work
 
 Not all of these will become reality.
@@ -216,7 +241,6 @@ Not all of these will become reality.
       keep field definitions close to a JSON Schema subset so a library stays possible
     - Obsidian's Modal Form keeps forms in plugin settings, nothing to be compatible with;
       front matter values work with Obsidian properties and Dataview
-  - [ ] list Dara Notes on <https://markdownlist.com/submit>
 
 ## Known Issues
 
