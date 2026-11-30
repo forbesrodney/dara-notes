@@ -42,12 +42,14 @@ Not all of these will become reality.
     - Foam is often used for notes within a project repo, it would be nice to have access to these notes too  
       Cloning the whole repo of a software project to get access to notes is out of the question.  
       Command-line git can do it with a partial clone (saves the download) and a sparse checkout (saves disk):
-      ```bash
+
+     ```bash
       git clone --no-checkout --depth=1 --filter=tree:0 <repository-url>
       cd <repository-name>
       git sparse-checkout set --cone <path/to/directory>
       git checkout
       ```
+
     - Dara's git libraries can't do either (check their trackers first, findings were a few years old)
       - JGit (5.13.3) fails on files a partial clone left out; no sparse checkout support known
       - libgit2 (1.9.7) has no partial clone (issue #5564); sparse checkout PR #6394 seemed stalled
@@ -69,6 +71,23 @@ Not all of these will become reality.
       - wikilinks to files outside the folder break or show as missing
       - large files or Git LFS, and pushing may need write access the user doesn't have
     - do option 1 first, then see whether truly partial downloads are still needed
+  - [ ] sync through Google Drive or OneDrive, for people with no Git host account (an idea;
+    may never happen)
+    - never keep the repository itself in a synced Drive or OneDrive folder: they sync file by
+      file, with no locking, so two devices can corrupt `.git`
+    - option 1 (recommended): use the drive as a Git remote. Keep a bare repository's objects
+      and refs as plain files on the drive and push and fetch through the drive's API, so
+      merging, history and conflict handling stay Git's
+      - JGit already does this for Amazon S3 (`TransportAmazonS3`, a "dumb" transport), a
+        model for a Drive one; iOS (libgit2) would need its own
+      - no locking: two devices pushing at the same moment can race, so check the ref
+        before and after writing it and retry; rare with one person's devices
+    - option 2: sync the notes as plain files through the API, with no Git; simpler to start,
+      but the app would own conflicts (keep both copies?) and history, which Git gives free
+    - sign-in through each service (Google OAuth, Microsoft Graph). Google's `drive.file` or
+      app-folder scope avoids the security review that full Drive access requires
+    - existing notes in a synced Drive folder could be imported; Obsidian users often keep
+      vaults there
   - [ ] enhance template support
     - support missing variables
       - $FOAM_DATE_FORMAT (${FOAM_DATE_FORMAT:YYYY-MM-DD})
