@@ -4,16 +4,19 @@
 ## Before Launch
 
 - [ ] rewrite the website
-- [ ] Google Play: declare non-trader for the EU Digital Services Act in the Play Console
-  developer account settings, or the app isn't listed in the EU (an individual publishing
-  free side projects, not a registered business; no address or phone is shown); App Store
-  Connect is done
-  - revisit both stores if Snakepit Software is ever registered (DBA, LLC) or the app ever
-    earns money: that would make it a trader, with a public address (use a mailbox, not home)
 - [ ] update Google Play Console's screen shots and other app store information
+- [ ] Google Play: fill out the developer profile (Manage account > Developer account), the
+  public page listing your apps
+  - App Store has nothing to fill in: its developer page is built from the account name
+    and the published apps
 
 ## After Launch
 
+- [ ] EU Digital Services Act: both stores are set to non-trader (App Store Connect:
+  Business > Agreements > Compliance; Play Console: Manage account > Developer account >
+  About you); switch to trader if Snakepit Software is ever registered (DBA, LLC) or the app
+  ever earns money (a tip jar counts), and use a mailbox and virtual phone number, not home,
+  since a trader's address and phone are public in the EU
 - [ ] App Store: fill in App Accessibility (sidebar, under App Store) for iPhone, iPad and
   Mac; it opens only once the app is on the store
   - tick Dark Interface and Differentiate Without Color Alone
