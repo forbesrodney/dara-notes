@@ -3,20 +3,14 @@
 
 ## Before Launch
 
-- [ ] App Store: set the EU Digital Services Act trader status, or the app isn't listed in
-  the EU (App Information > App Store Regulations and Permits, or Business > Agreements >
-  Compliance)
-  - a trader's address, phone and email show on the EU store pages, which anyone can open
-    on the web; get an address that isn't home first
-    - a mailbox with a street address (UPS Store or a virtual mailbox) is likely the safest;
-      a plain PO Box may not be accepted, so check Apple's DSA FAQ first
-    - a registered agent's address, if the business has one
-    - if the account is an organization, the address may come from the D-U-N-S record;
-      check what the page fills in, and update D-U-N-S too if it shows home
-  - Apple's verification has taken weeks for some (the app is off the EU store meanwhile),
-    so start well before launch
 - [ ] rewrite the website
-- [ ] list Dara Notes on <https://markdownlist.com/submit>
+- [ ] Google Play: declare non-trader for the EU Digital Services Act in the Play Console
+  developer account settings, or the app isn't listed in the EU (an individual publishing
+  free side projects, not a registered business; no address or phone is shown); App Store
+  Connect is done
+  - revisit both stores if Snakepit Software is ever registered (DBA, LLC) or the app ever
+    earns money: that would make it a trader, with a public address (use a mailbox, not home)
+- [ ] update Google Play Console's screen shots and other app store information
 
 ## After Launch
 
@@ -25,6 +19,7 @@
   - tick Dark Interface and Differentiate Without Color Alone
   - add others (Larger Text, VoiceOver, Voice Control and so on) only after testing them
   - an Accessibility URL is optional; add one if the website gets an accessibility page
+- [ ] list Dara Notes on <https://markdownlist.com/submit>
 
 ## Future Ideas/Work
 
