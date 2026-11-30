@@ -21,6 +21,15 @@ in the note list's menu, or on the Settings screen; on a Mac, also the Help menu
 - [Foam and repository settings](docs/foam-settings.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
+## Support
+
+- **Bugs and feature requests:** open an issue on
+  [GitHub Issues](https://github.com/forbesrodney/dara-notes/issues). Check the
+  [Troubleshooting](docs/troubleshooting.md) page first; your problem may already be answered
+  there.
+- **No GitHub account, or something you'd rather not post publicly:** email
+  [support@snakepitsoftware.com](mailto:support@snakepitsoftware.com).
+
 ## Privacy
 
 The app keeps your notes and settings on your device and sends them only to the Git host you
