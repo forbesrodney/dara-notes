@@ -223,8 +223,12 @@ To read a build number (here 29920211) as a date:
 ### Scripts
 
 Each script also has a shared Android Studio run configuration (in `.run/`), so it can be
-picked from the run configuration list in the toolbar. *Run unit tests*, *Build release APK*
-and *Build release AAB* run the matching Gradle tasks. The release builds (the APK, the AAB,
+picked from the run configuration list in the toolbar. *Run unit tests*, *Build debug APK*,
+*Build release APK* and *Build release AAB* run the matching Gradle tasks. The debug APK
+(`androidApp/build/outputs/apk/debug/`) is its own app, *Dara Notes (debug)*
+(`app.daranotes.debug`), so it installs beside the Play version, with its own notes and
+settings; a release APK won't install over the Play version, which Play signs with its own
+key. The release builds (the APK, the AAB,
 and the iOS and macOS scripts) end by printing the version, the build number and the path of
 each file they made.
 
