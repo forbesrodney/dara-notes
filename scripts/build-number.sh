@@ -8,6 +8,8 @@
 # A second upload of the same commit needs a higher number: set BUILD_NUMBER, which is printed
 # instead (Gradle reads it too, for Android).
 #
+# To find the commit a build came from: scripts/build-commit.sh 29920211
+#
 # To read one as a date:
 #   macOS:  date -u -r $((29920211 * 60))
 #   Linux:  date -u -d @$((29920211 * 60))
