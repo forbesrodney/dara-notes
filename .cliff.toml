@@ -62,6 +62,10 @@ trim = true
 # Only version tags (v1.0.0) are releases; other tags, such as the `dictionaries` release the
 # app downloads its spelling dictionaries from, aren't.
 tag_pattern = "^v[0-9]"
+# Release candidate tags (v1.0.0-rc.1) mark test builds; their commits go under the next real
+# version (or Unreleased) instead of getting sections of their own. `git cliff --unreleased`
+# still stops at the newest RC tag; plain `git cliff` doesn't.
+ignore_tags = "-rc"
 commit_preprocessors = [
   # Remove gitmoji, both actual UTF emoji and :emoji:
   { pattern = ' *(:\w+:|[\p{Emoji_Presentation}\p{Extended_Pictographic}](?:\u{FE0F})?\u{200D}?) *', replace = "" },
