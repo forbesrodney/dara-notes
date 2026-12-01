@@ -1,5 +1,6 @@
 package app.daranotes.ui
 
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import app.daranotes.BackgroundSync
 import app.daranotes.IosPlatform
@@ -22,9 +23,17 @@ private val platform: IosPlatform by lazy {
 
 private val vm: MainViewModel by lazy { MainViewModel(platform) }
 
-/** The whole app as a UIKit view controller, for the Swift entry point (iosApp/). */
+/**
+ * The whole app as a UIKit view controller, for the Swift entry point (iosApp/).
+ *
+ * By default Compose slides the whole screen up to keep the focused text field above the
+ * keyboard. The editor and Settings already make room for it themselves (imePadding), so
+ * the two together pushed the top bar and formatting toolbar off the screen, and they stayed
+ * off. With DoNothing, the screens' own padding is all that moves.
+ */
 @Suppress("FunctionName", "unused")
-fun MainViewController(): UIViewController = ComposeUIViewController { App(vm) }
+fun MainViewController(): UIViewController =
+    ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) { App(vm) }
 
 /**
  * Cmd+N with a hardware keyboard (a UIKeyCommand in iosApp/): the New note dialog. Named
