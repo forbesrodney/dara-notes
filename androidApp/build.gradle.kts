@@ -42,6 +42,12 @@ android {
     }
 
     buildTypes {
+        // A debug build is its own app (app.daranotes.debug, "Dara Notes (debug)", label in
+        // src/debug/res), with its own notes and settings, so it installs beside the Play
+        // version instead of failing on the different signature.
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
