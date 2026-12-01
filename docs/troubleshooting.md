@@ -16,7 +16,9 @@ The line as the MacBook had it.
 
 In the note list, a note with a conflict shows the merge icon (two lines joining into one)
 and *Merge conflict*, and the top of the list names it under *Merge conflicts to resolve*,
-on every device, until it's fixed. Tap the note, or that line, to open it for editing. A
+on every device, until it's fixed. Tap the note, or that line, to open it for editing. In
+the preview, each conflict shows as a box with a dashed border, holding both versions, each
+under the name of its device. A
 *merge conflict* chip under the toolbar counts its conflicts. Tap it to see each
 one, with the start of both versions, and choose *Keep* one version or *Keep both* (one
 after the other). To combine them by hand instead, edit the note: keep what you want, and

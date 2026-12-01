@@ -62,7 +62,7 @@
       }
       embedDepth++;
       try {
-        const html = md.render(stripFrontMatter(bridge().readNote(path)), { embedded: true });
+        const html = md.render(markConflicts(stripFrontMatter(bridge().readNote(path))), { embedded: true });
         return '<div class="embed"><div class="embed-title"><a class="wikilink" href="#" data-target="' +
           escapeHtml(target) + '">' + escapeHtml(target) + '</a></div>' + html + '</div>';
       } finally {
@@ -112,6 +112,82 @@
     return m[0].replace(/[^\n]/g, '') + src.slice(m[0].length);
   }
 
+  // Merge conflicts a sync left in the note (see Conflicts.kt). Their marker lines would
+  // otherwise render as a heading underline, list text and nested quotes. Each complete
+  // block's markers become one-line HTML comments carrying the sides' names (so source
+  // lines, and the checkboxes' line numbers, stay put); wrapConflicts then turns them into
+  // a box with one labeled section per version.
+  const MARK = { ours: /^<{7}(?: (.*))?$/, base: /^\|{7}(?: (.*))?$/, split: /^={7}$/, theirs: /^>{7}(?: (.*))?$/ };
+  // Keep in step with sideNames in ui/.../ConflictUi.kt.
+  function sideNames(ours, theirs) {
+    const git = l => !l || l === 'HEAD' || l.startsWith('refs/') || /^[0-9a-f]{7,40}$/.test(l);
+    if (git(ours) || git(theirs)) return ['first version', 'second version'];
+    if (ours.toLowerCase() === theirs.toLowerCase()) return [ours + ' (first)', theirs + ' (second)'];
+    return [ours, theirs];
+  }
+  function markConflicts(src) {
+    if (src.indexOf('<<<<<<<') < 0) return src;
+    const lines = src.split('\n');
+    const bare = i => lines[i].replace(/\r$/, '');
+    const comment = (kind, label) => '<!--dara-conflict:' + kind + ':' + encodeURIComponent(label || '') + '-->';
+    for (let i = 0; i < lines.length; i++) {
+      const open = MARK.ours.exec(bare(i));
+      if (!open) continue;
+      let base = -1, split = -1, close = -1;
+      for (let j = i + 1; j < lines.length; j++) {
+        const l = bare(j);
+        if (MARK.ours.test(l)) break;
+        if (split < 0 && base < 0 && MARK.base.test(l)) base = j;
+        else if (split < 0 && MARK.split.test(l)) split = j;
+        else if (split >= 0 && MARK.theirs.test(l)) { close = j; break; }
+      }
+      if (split < 0 || close < 0) continue;
+      const names = sideNames((open[1] || '').trim(), (MARK.theirs.exec(bare(close))[1] || '').trim());
+      lines[i] = comment('ours', names[0]);
+      if (base >= 0) lines[base] = comment('base', 'before both changes');
+      lines[split] = comment('split', names[1]);
+      lines[close] = comment('end', '');
+      i = close;
+    }
+    return lines.join('\n');
+  }
+  function wrapConflicts(root) {
+    let box = null, body = null;
+    function section(label, extra) {
+      const sec = document.createElement('div');
+      sec.className = 'conflict-side' + (extra ? ' ' + extra : '');
+      const title = document.createElement('div');
+      title.className = 'conflict-label';
+      title.textContent = label;
+      body = document.createElement('div');
+      sec.append(title, body);
+      box.appendChild(sec);
+    }
+    Array.from(root.childNodes).forEach(function (n) {
+      const m = n.nodeType === Node.COMMENT_NODE && /^dara-conflict:(\w+):(.*)$/.exec(n.data);
+      if (m) {
+        const label = decodeURIComponent(m[2]);
+        if (m[1] === 'ours') {
+          box = document.createElement('div');
+          box.className = 'conflict';
+          const head = document.createElement('div');
+          head.className = 'conflict-title';
+          head.textContent = 'Merge conflict: two versions of these lines. Edit the note to keep one or both.';
+          box.appendChild(head);
+          n.replaceWith(box);
+          section(label);
+        } else {
+          if (box && m[1] === 'base') section(label, 'conflict-base');
+          else if (box && m[1] === 'split') section(label);
+          else if (m[1] === 'end') box = body = null;
+          n.remove();
+        }
+      } else if (body) {
+        body.appendChild(n);
+      }
+    });
+  }
+
   const md = window.markdownit({ html: true, linkify: true })
     .use(window.markdownitFootnote)
     .use(window.markdownitSup)
@@ -150,11 +226,13 @@
     const y = window.scrollY;
     let html;
     try {
-      html = md.render(stripFrontMatter(src || ''), {});
+      html = md.render(markConflicts(stripFrontMatter(src || '')), {});
     } catch (e) {
       html = '<pre>' + escapeHtml(String(e && e.stack || e)) + '</pre>';
     }
     content.innerHTML = html.trim() ? html : '<p class="empty">Empty note</p>';
+    wrapConflicts(content);
+    content.querySelectorAll('.embed').forEach(wrapConflicts); // embedded notes' own conflicts
     headingIds(content);
     window.scrollTo(0, y);
     const nodes = content.querySelectorAll('pre.mermaid');

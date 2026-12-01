@@ -37,6 +37,12 @@ li.task-list-item input.task { margin: 0 .5em 0 -1.4em; width: 1.05em; height: 1
 pre.mermaid { background: transparent; text-align: center; }
 .embed { border-left: 3px solid var(--link); background: var(--embed-bg); padding: 4px 12px; margin: 1em 0; border-radius: 0 6px 6px 0; }
 .embed-title { font-size: .8em; color: var(--muted); }
+/* A merge conflict: a dashed box (a shape, not just a color) with a labeled section per version. */
+.conflict { border: 2px dashed var(--missing); border-radius: 6px; margin: 1em 0; padding: 4px 12px; }
+.conflict-title { font-size: .85em; font-weight: 600; color: var(--missing); margin: 4px 0; }
+.conflict-side { border-top: 1px solid var(--border); padding-top: 4px; }
+.conflict-label { font-size: .8em; font-weight: 600; color: var(--muted); }
+.conflict-label::first-letter { text-transform: uppercase; } /* "first version" -> "First version" */
 .katex-display { overflow-x: auto; overflow-y: hidden; }
 .empty { color: var(--muted); font-style: italic; }
 
@@ -47,7 +53,7 @@ pre.mermaid { background: transparent; text-align: center; }
 :root.export table { display: table; overflow: visible; }
 :root.export .katex-display { overflow: visible; }
 :root.export h1, :root.export h2, :root.export h3, :root.export h4 { break-after: avoid; page-break-after: avoid; }
-:root.export pre, :root.export blockquote, :root.export tr, :root.export img, :root.export svg, :root.export .embed {
+:root.export pre, :root.export blockquote, :root.export tr, :root.export img, :root.export svg, :root.export .embed, :root.export .conflict {
   break-inside: avoid; page-break-inside: avoid;
 }
 /* A diagram taller than a page is shrunk to fit one, rather than sliced across two. */
