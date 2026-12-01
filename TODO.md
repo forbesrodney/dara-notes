@@ -4,6 +4,28 @@
 ## Before Launch
 
 - [ ] rewrite the website
+- [ ] About box, so every release shows its version (the app shows none anywhere yet, which
+  bug reports need); keep it small, the rest is in Future Ideas
+  - rename the notes list's title from "Notes" to "Dara Notes" and make it a button that
+    opens the About box
+  - also reachable from Settings (a tappable title isn't obvious), and from the app menu's
+    About item on macOS
+  - shows "Dara Notes", the version, the build number with its date, "Rodney C Forbes" and a
+    link to the GitHub repository:
+
+    ```text
+    Dara Notes 1.0.0
+    Build 29931503 (2026-11-28 18:23 UTC)
+    ```
+
+  - the date comes from the build number (minutes since 1970-01-01 UTC at the commit), so
+    the app works it out itself; it doesn't depend on tags, which store builds usually
+    aren't on (the tag comes on release day); a build made with `BUILD_NUMBER` shows a
+    wrong date, but the right version
+  - read the version each platform already has (Android's `versionName` and `versionCode`,
+    the iOS and macOS bundle versions, the desktop app's version), so the build scripts
+    don't change; `scripts/build-commit.sh` turns the build number back into the commit
+  - needs new builds for every store, before the ones uploaded for launch
 - [ ] update Google Play Console's screen shots and other app store information
 - [ ] Google Play: fill out the developer profile (Manage account > Developer account), the
   public page listing your apps
@@ -64,6 +86,20 @@ Not all of these will become reality.
   - [ ] properly sign build
   - [ ] add to Microsoft Store
 - General
+  - [ ] About box, after the first version (see Before Launch):
+    - a button that copies the version, platform and OS version, for bug reports
+      - maybe also one that starts an email to support with that information at the top
+        (a `mailto:` link with a subject and body); with no email app set up, the link does
+        nothing or shows an error, so fall back to copying it and saying so
+      - or one that opens a new GitHub issue with it filled in (`issues/new?body=...`)
+      - maybe also the kind of repository ("GitHub, private repository", "local only") and
+        the last sync error; a GitHub issue is public, so nothing that identifies the user
+      - for the sync error, use the app's own explanation of it (or its error kind), not the
+        raw Git or HTTP text, which can hold remote URLs with the account and repository
+        names (sometimes a token), local paths with the user's name, commit authors' names
+        and email addresses, and note file names
+    - a link to the product page, once the website is rewritten without donations
+    - maybe the open source licenses of the libraries the app uses
   - [ ] ability to encrypt the repo with PGP keys, compatible with git-remote-gcrypt (roughly 4-6 weeks)
     - only the remote is encrypted (packs plus an encrypted manifest); the local repo stays plain,
       so merging, history and edit dates work as now
