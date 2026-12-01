@@ -15,6 +15,7 @@ The help is in [docs/](docs/index.md), and the same pages are built into the app
 in the note list's menu, or on the Settings screen; on a Mac, also the Help menu):
 
 - [Getting started](docs/getting-started.md): connecting a repository, and syncing
+- [Markdown basics](docs/markdown.md), for anyone new to Markdown
 - [Writing notes](docs/writing.md)
 - [Finding and organizing notes](docs/organizing.md)
 - [Templates](docs/templates.md), with every template variable

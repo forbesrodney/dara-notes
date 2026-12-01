@@ -16,7 +16,8 @@ token? See [Setting up GitHub](#setting-up-github) first.
 To keep notes on this device only, leave the URL blank and tap *Create local repository*.
 You can connect it to a repository later.
 
-*Commit author name* and *Commit author email* are what your commits are signed with.
+*Commit author name* and *Commit author email* are recorded with each change the app saves
+to the repository (each commit), so you can tell which changes are yours.
 *Discard local copy and re-clone* deletes the copy on this device and clones it again;
 changes that haven't been pushed yet are lost.
 
@@ -82,7 +83,7 @@ result. The app syncs:
 - in the background, every so often (Settings > *Sync* > *Background sync every*).
 
 If you and another device changed the same lines, nothing is lost: see
-[Merge conflicts](troubleshooting.md).
+[Merge conflicts](troubleshooting.md#merge-conflicts).
 
 ### On Android
 
@@ -101,17 +102,32 @@ when its window comes to the front, and before it quits if edits are waiting to 
 the window closes first, and the app gives up after 20 seconds.
 
 In the desktop app, the *Today* and *New note* buttons are in the toolbar. Cmd+N and Cmd+D
-start a new note and open today's note from any screen; see
+(Ctrl+N and Ctrl+D on Windows and Linux) start a new note and open today's note from any
+screen; see
 [Keyboard shortcuts](writing.md#keyboard-shortcuts).
 
 ## Where things are kept
 
-- **Notes:** in the app's private storage. On a Mac, that's
-  `~/Library/Application Support/Dara Notes/repo` (Windows: `%APPDATA%\Dara Notes\repo`;
-  Linux: `~/.local/share/dara-notes/repo`).
-- **Settings:** in the app's preferences on the device.
-- **Access token:** in the system's secure storage: Android's encrypted preferences, the
-  iOS Keychain or the macOS Keychain (Windows Credential Manager, or the Secret Service on
-  Linux).
+- **Notes:**
+  - Android/iOS: app's private storage on the device
+  - macOS: depends on how it was installed
+    - installed from a `.dmg`: `~/Library/Application Support/Dara Notes/repo`
+    - installed from the App Store: `~/Library/Containers/app.daranotes/Data/Library/Application Support/Dara Notes/repo` (Finder shows the `app.daranotes` portion of that folder as *Dara Notes*)
+  - Windows: `%APPDATA%\Dara Notes\repo`
+  - Linux: `$XDG_DATA_HOME/dara-notes/repo` (`~/.local/share/dara-notes/repo` if `$XDG_DATA_HOME` isn't set)
+- **Settings:**
+  - Android/iOS: app's preferences on the device
+  - macOS: depends on how it was installed
+    - installed from a `.dmg`: `~/Library/Preferences/com.apple.java.util.prefs.plist` (under `app/daranotes`, shared with other Java apps)
+    - installed from the App Store: `~/Library/Containers/app.daranotes/Data/Library/Preferences/com.apple.java.util.prefs.plist` (Finder shows the `app.daranotes` portion of that folder as *Dara Notes*)
+  - Windows: Windows Registry (`HKEY_CURRENT_USER\Software\JavaSoft\Prefs\app\daranotes`)
+  - Linux: `~/.java/.userPrefs/app/daranotes/prefs.xml`
+- **Access token:**
+  - Android: encrypted preferences
+  - iOS/macOS: Keychain
+  - Windows: Credential Manager
+  - Linux: Secret Service (typically gnome-keyring-daemon or KWallet)
+
+On macOS, the `~/Library` folder is typically hidden. To open it in Finder, choose Go > Go to Folder and paste the path.
 
 See the [privacy policy](../PRIVACY.md) for more.

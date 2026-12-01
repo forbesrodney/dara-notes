@@ -40,7 +40,7 @@ Templates sync like notes. They never show up in the note list, the graph or sea
 *Create note from template*, in the note list's menu, lists the other templates in
 `.foam/templates` and its subfolders, by their name and description, and makes a note from
 the one you pick. It's grayed out when there are no other templates. The two default
-templates aren't listed, because Foam already uses them by itself. *Edit templates*, at the
+templates aren't listed, because they're used automatically. *Edit templates*, at the
 bottom of the list, opens the Templates screen.
 
 If the template uses the title (or doesn't set a file name), the app asks for one. A

@@ -105,11 +105,11 @@ comments, so a word VS Code accepts passes here too.
 
 ### Languages
 
-Spelling needs a dictionary. When you turn on *Check spelling* and save, Dara downloads one
-for your device's language (English (US) if it doesn't offer yours); if that fails, say
-offline, it tries again the next time you open a note. To choose others, under *Check
-spelling*, tap *Languages...* (*Download a language...* before you have one) and pick one or
-more. Each is downloaded once (English is about 0.3 MB; Spanish
+Spelling needs a dictionary. When you turn on *Check spelling* and save, the app downloads
+one for your device's language (English (US) if it doesn't offer yours); if that fails,
+for example because you're offline, it tries again the next time you open a note. To choose
+others, under *Check spelling*, tap *Languages...* (*Download a language...* before you
+have one) and pick one or more. Each is downloaded once (English is about 0.3 MB; Spanish
 and French about 2 MB) and kept in the app, not in your notes, so each device needs its own.
 Software terms and company names, from cSpell, come with the first language, so words such
 as GitHub pass. When a dictionary is updated, *Update* appears beside it.
@@ -135,8 +135,9 @@ line to check the note again.
 As in cSpell: letter case and accents don't matter, words shorter than four letters aren't
 checked, words with digits or underscores aren't either, and `camelCase` is checked part by
 part, unless the whole word is ignored or added. A word you ignore or add covers its
-possessive and contractions too (`NameCheap's`, `Dara'll`). Code, URLs, e-mail addresses, link and wikilink targets, front matter, HTML tags,
-math, `#tags` and template variables are skipped. So are notes matched by `ignorePaths`.
+possessive and contractions too (`NameCheap's`, `Dara'll`). Code, URLs, email addresses,
+link and wikilink targets, front matter, HTML tags, math, `#tags` and template variables
+are skipped. So are notes matched by `ignorePaths`.
 
 These comments, anywhere in a note, work as in VS Code:
 
@@ -189,7 +190,8 @@ made elsewhere, such as in VS Code, work too.
 
 ## Renaming and moving notes
 
-Long-press a note in the list (right-click with a mouse), or use the editor's menu. Every link
+Long-press a note in the list (right-click with a mouse), or open the editor's menu, and
+choose *Rename* or *Move to folder*. Every link
 to the note is fixed: wikilinks (with aliases, headings and embeds), relative Markdown links
 and Foam's link reference definitions, and the moved note's own relative links. If the new
 name clashes with another note's, links get the folder too, so each still points at the
@@ -199,8 +201,8 @@ right note. Links inside code are left alone.
 
 From a note's menu:
 
-- **On a phone:** *Share Markdown file*, *Share as PDF* and *Share as text* open the share
-  sheet (Mail, Gmail, Drive, Files, Messages and so on).
+- **On a phone or tablet:** *Share Markdown file*, *Share as PDF* and *Share as text* open
+  the share sheet (Mail, Gmail, Drive, Files, Messages and so on).
 - **On the desktop:** *Save Markdown file...*, *Print or save as PDF...*, *Email as text*
   and *Copy as text*. On a Mac, the Print dialog's PDF menu saves the PDF or sends it in
   Mail.
@@ -214,8 +216,8 @@ Foam's link definitions.
 
 Settings > *Editing* > *Check Markdown with markdownlint* (off by default) checks the note
 as you edit, using your repository's markdownlint configuration, like the VS Code
-extension. Problems are highlighted; the *issues* chip lists them (tap one to jump to it)
-and offers *Fix all* for the rules markdownlint can fix. See
+extension. Problems are highlighted; the *markdownlint issues* chip lists them (tap one to
+jump to it) and offers *Fix all* for the rules markdownlint can fix. See
 [Foam and repository settings](foam-settings.md) for where the configuration comes from.
 
 As with spelling, you can turn a rule off rather than fix it. Each issue's menu (the three

@@ -32,9 +32,9 @@ With linking off, the app never edits the index.
 
 ## Graph
 
-The graph button on the note list, or *Show in graph* in a note's menu, opens Foam's
-springy graph: notes, tags (in front matter and inline `#tags`) and missing notes, linked
-by wikilinks, embeds and relative Markdown links.
+The graph button on the note list, or *Show in graph* in a note's menu, opens a springy
+graph like Foam's: notes, tags (in front matter and inline `#tags`) and missing notes,
+linked by wikilinks, embeds and relative Markdown links.
 
 Drag a node (it springs back), pinch to zoom, and tap a node to highlight its neighbors and
 open it, or to create a missing note. Filters show or hide tags and missing notes. The
@@ -52,6 +52,8 @@ day to list its notes, then tap a note to open it. *Today* jumps back to this mo
   all to the day you cloned or pulled. A note with changes not synced yet is placed by the
   time its file was saved.
 - A note that was only moved or renamed counts as edited when it moved.
+
+## Connections
 
 A note's menu > *Connections* works like Foam's Connections panel:
 

@@ -2,17 +2,17 @@
 
 ## Merge conflicts
 
-When this device and another changed the same lines of a note between syncs, Git can't
+When this device and another change the same lines of a note between syncs, Git can't
 combine them by itself. Nothing is lost: the app commits the note with both versions in
-it, between Git's conflict markers, and names it at the top of the note list under
+it, between Git's conflict markers, and lists it at the top of the note list under
 *Conflicts to resolve*.
 
 ```text
-<<<<<<< (this device)
+<<<<<<< HEAD
 The line as this device has it.
 =======
 The line as the other device has it.
->>>>>>> (the other device)
+>>>>>>> refs/remotes/origin/main
 ```
 
 Open the note, keep what you want, and delete the rest along with the three marker lines.
