@@ -9,15 +9,33 @@
   public page listing your apps
   - App Store has nothing to fill in: its developer page is built from the account name
     and the published apps
-- [ ] tag v1.0.0 and put `CHANGELOG.md` back in the repository
-  - `git cliff --tag v1.0.0 -o CHANGELOG.md`, then read it over and edit it by hand
+- [ ] tag v1.0.0 and finish its `CHANGELOG.md` section
+  - don't rebuild the file with `git cliff` or `scripts/changelog.sh full`: that would
+    replace the hand-written sections
+  - rename the newest RC section to `## [1.0.0] - <release date>`, and add what changed
+    since that RC (`scripts/changelog.sh` previews it), reworded for users
+  - the committed file has no Unreleased section (see the README's *What's new*), so check
+    `git diff` that none slipped in
   - commit it as `chore(release): 1.0.0` (skipped by `.cliff.toml`, like other chores)
   - `git tag -a v1.0.0 -m "Dara Notes 1.0.0"` on that commit, then
     `git push origin v1.0.0`
   - until then, tag each test build `v1.0.0-rc.1`, `v1.0.0-rc.2` and so on, and keep them
-    (each marks what a build contained); `.cliff.toml` folds them into 1.0.0
-    (`ignore_tags`), so the changelog gets no RC sections
-  - optional: `gh release create v1.0.0` with the 1.0.0 section as its notes
+    (each marks what a build contained); with no Unreleased section, tag them often, so
+    the changelog doesn't fall far behind
+  - the GitHub release comes from pushing the tag, once CI makes releases (the next item);
+    until then, `gh release create v1.0.0` with the 1.0.0 section as its notes
+- [ ] GitHub releases with the desktop builds, made by CI: pushing a version tag such as
+  `v1.0.0` builds the Windows, Linux and macOS packages and attaches them to that tag's
+  release; prerelease tags (`v1.0.0-rc.2`, `v1.1.0-beta.1`) start nothing
+  - trigger on `tags: ['v*', '!v*-*']` (GitHub applies the patterns in order, so the `!`
+    one excludes any tag with a prerelease part)
+  - `desktop.yml` builds the .msi, .deb and .rpm today, but only from the Actions tab, and
+    leaves them as run artifacts; run it on tag pushes too and upload them to the release
+  - the macOS .dmg is built, signed and notarized locally by `scripts/macos-release.sh`;
+    building it in CI needs the Developer ID certificate and notarization credentials as
+    repository secrets (or keep building it locally and upload it with
+    `gh release upload`)
+  - the release notes come from `scripts/changelog.sh notes`
 
 ## After Launch
 
