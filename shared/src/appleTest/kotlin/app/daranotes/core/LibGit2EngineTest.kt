@@ -33,6 +33,7 @@ class LibGit2EngineTest {
         override var token = ""
         override var authorName = name
         override var authorEmail = "$name@example.com"
+        override var deviceName = name
         override var linkFromIndex = false
         override var indexFile = "Index.md"
         override var indexDailyNotes = false
@@ -106,6 +107,10 @@ class LibGit2EngineTest {
         assertEquals(listOf("one.md"), r.conflicts)
         val merged = read(b, "one.md")
         assertTrue("<<<<<<<" in merged && "from A" in merged && "from B" in merged, merged)
+        // Each side is named after the device that wrote it, not "HEAD" and a branch.
+        val conflict = Conflicts.find(merged).single()
+        assertEquals("B" to "A", conflict.ours.label to conflict.theirs.label)
+        assertEquals("from B\n", conflict.ours.text)
         // A then fast-forwards to B's merge and sees the markers too.
         LibGit2Engine.sync(a, sa)
         assertEquals(merged, read(a, "one.md"))

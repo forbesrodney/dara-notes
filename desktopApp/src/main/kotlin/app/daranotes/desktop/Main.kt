@@ -55,6 +55,7 @@ fun main() {
     // ending up on an external display. (-Dprism.order overrides it.)
     if (isMac && System.getProperty("prism.order") == null) System.setProperty("prism.order", "sw")
     GitSync.clientName = clientName()
+    GitSync.systemDeviceName = systemDeviceName()
     // Start AWT before JavaFX. On a Mac, whichever starts first owns the app's NSApplication;
     // if JavaFX does, AWT runs embedded: the app menu is empty (no Quit) and the menu bar
     // lands inside the window instead of at the top of the screen.

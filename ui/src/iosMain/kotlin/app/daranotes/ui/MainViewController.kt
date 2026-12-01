@@ -9,10 +9,14 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBackgroundTaskInvalid
+import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
 
 private val platform: IosPlatform by lazy {
     GitSync.clientName = "iOS"
+    // Since iOS 16 this is the model ("iPhone", "iPad") rather than the name the owner gave
+    // it; Settings can name it properly.
+    GitSync.systemDeviceName = UIDevice.currentDevice.name
     IosPlatform()
 }
 

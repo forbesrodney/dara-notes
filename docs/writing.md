@@ -12,9 +12,9 @@ Notes are plain Markdown, saved automatically as you type. New to Markdown? See
   screen, an arrow at either end shows there are more buttons that way; swipe the toolbar,
   or tap or click the arrow.
 - Under the toolbar, a row with the note's word and line counts at its right end (the word
-  count leaves out front matter and HTML comments). The markdownlint and spelling chips
-  appear at its left when there are issues; on a narrow screen, the counts make way for
-  them. The spelling bar takes the whole row when the cursor is in a misspelled word. The
+  count leaves out front matter and HTML comments). The merge conflict, markdownlint and
+  spelling chips appear at its left when there are issues; on a narrow screen, the counts
+  make way for them (see [Merge conflicts](troubleshooting.md#merge-conflicts)). The spelling bar takes the whole row when the cursor is in a misspelled word. The
   row is always there while you edit, so the note doesn't move as issues come and go.
 
 Typing `[[` suggests notes to link to. Pressing Enter in a list starts the next item of

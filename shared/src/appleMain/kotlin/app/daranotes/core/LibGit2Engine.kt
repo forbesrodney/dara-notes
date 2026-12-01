@@ -95,7 +95,7 @@ internal object LibGit2Engine : GitEngine {
                     val headId = oidOf(repo, "HEAD")
                     if (remoteId != null) {
                         if (headId == null) adoptRemote(repo, remoteId, s)
-                        else merge(repo, remoteId, s)?.let { conflicts = it }
+                        else merge(repo, dir, remoteId, s)?.let { conflicts = it }
                     }
                     val localHead = oidOf(repo, "HEAD") ?: break // empty repository: nothing to push
                     if (remoteId != null && oidOf(repo, "refs/remotes/origin/${s.branch}")?.same(localHead) == true) {
@@ -268,7 +268,8 @@ internal object LibGit2Engine : GitEngine {
             val changed = stagedPaths(repo)
             if (changed.isEmpty()) return 0
             val summary = if (changed.size <= 3) changed.joinToString() else "${changed.size} files"
-            commit(repo, index.value!!, "Update $summary from ${GitSync.clientName}", s, extraParent = null)
+            val device = GitSync.deviceName(s)
+            commit(repo, index.value!!, DeviceNames.commitMessage("Update $summary from $device", device), s, extraParent = null)
             return changed.size
         } finally {
             git_index_free(index.value)
@@ -366,7 +367,7 @@ internal object LibGit2Engine : GitEngine {
      * Brings in the remote branch at [remoteId]: fast-forward if possible, else a merge commit.
      * Returns the conflicting files (committed with conflict markers), or null if there were none.
      */
-    private fun MemScope.merge(repo: CPointer<git_repository>, remoteId: git_oid, s: Settings): List<String>? {
+    private fun MemScope.merge(repo: CPointer<git_repository>, dir: Path, remoteId: git_oid, s: Settings): List<String>? {
         val head = alloc<CPointerVar<git_annotated_commit>>()
         check(git_annotated_commit_lookup(head.ptr, repo, remoteId.ptr))
         try {
@@ -387,19 +388,28 @@ internal object LibGit2Engine : GitEngine {
             val checkoutOpts = alloc<git_checkout_options>()
             check(git_checkout_options_init(checkoutOpts.ptr, GIT_CHECKOUT_OPTIONS_VERSION.toUInt()))
             checkoutOpts.checkout_strategy = GIT_CHECKOUT_SAFE or GIT_CHECKOUT_ALLOW_CONFLICTS
+            // The labels JGit uses, so labelConflicts treats both engines' markers alike.
+            val theirsLabel = "refs/remotes/origin/${s.branch}"
+            checkoutOpts.our_label = "HEAD".cstr.ptr
+            checkoutOpts.their_label = theirsLabel.cstr.ptr
+            val oursId = oidOf(repo, "HEAD")
             check(git_merge(repo, heads, 1u, mergeOpts.ptr, checkoutOpts.ptr))
 
             val index = alloc<CPointerVar<git_index>>()
             check(git_repository_index(index.ptr, repo))
             try {
                 val conflicts = conflictedPaths(index.value!!)
+                if (conflicts.isNotEmpty() && oursId != null) {
+                    labelConflicts(repo, dir, conflicts, oursId, remoteId, theirsLabel, s)
+                }
                 // Keep each conflicting file as it is now, with its conflict markers.
                 val everything = strArray(listOf("*"))
                 check(git_index_add_all(index.value, everything.ptr, GIT_INDEX_ADD_DEFAULT, null, null))
                 check(git_index_write(index.value))
-                val message = if (conflicts.isEmpty()) "Merge remote changes into ${GitSync.clientName} notes"
+                val device = GitSync.deviceName(s)
+                val subject = if (conflicts.isEmpty()) "Merge remote changes into $device notes"
                 else "Merge with conflicts (resolve markers in: ${conflicts.joinToString()})"
-                commit(repo, index.value!!, message, s, extraParent = remoteId)
+                commit(repo, index.value!!, DeviceNames.commitMessage(subject, device), s, extraParent = remoteId)
                 return conflicts.ifEmpty { null }
             } finally {
                 git_index_free(index.value)
@@ -407,6 +417,68 @@ internal object LibGit2Engine : GitEngine {
             }
         } finally {
             git_annotated_commit_free(head.value)
+        }
+    }
+
+    /**
+     * Renames the sides of the conflicts the merge just wrote into [paths], from "HEAD" and
+     * [theirsLabel] to the devices each side's text came from (see [Conflicts.relabel]).
+     */
+    private fun MemScope.labelConflicts(
+        repo: CPointer<git_repository>,
+        dir: Path,
+        paths: List<String>,
+        ours: git_oid,
+        theirs: git_oid,
+        theirsLabel: String,
+        s: Settings,
+    ) {
+        val base = alloc<git_oid>()
+        val hasBase = git_merge_base(base.ptr, repo, ours.ptr, theirs.ptr) == 0
+        for (path in paths) {
+            val file = dir / path
+            if (!FileSystem.SYSTEM.exists(file)) continue
+            val oursName = sideDevice(repo, ours, base.takeIf { hasBase }, path) ?: GitSync.deviceName(s)
+            val theirsName = sideDevice(repo, theirs, base.takeIf { hasBase }, path) ?: Conflicts.UNKNOWN_DEVICE
+            val text = FileSystem.SYSTEM.read(file) { readUtf8() }
+            val labeled = Conflicts.relabel(text, "HEAD", theirsLabel, oursName, theirsName)
+            if (labeled != text) FileSystem.SYSTEM.write(file) { writeUtf8(labeled) }
+        }
+    }
+
+    /**
+     * The device that last changed [path] on one side of a merge: from the newest commit after
+     * [base] up to [tip] that changed it, merges aside. Null when no commit there changed it.
+     * A commit that doesn't say (made in VS Code, say) gives [Conflicts.UNKNOWN_DEVICE].
+     */
+    private fun MemScope.sideDevice(repo: CPointer<git_repository>, tip: git_oid, base: git_oid?, path: String): String? {
+        val walk = alloc<CPointerVar<git_revwalk>>()
+        check(git_revwalk_new(walk.ptr, repo))
+        try {
+            check(git_revwalk_sorting(walk.value, GIT_SORT_TIME))
+            check(git_revwalk_push(walk.value, tip.ptr))
+            base?.let { check(git_revwalk_hide(walk.value, it.ptr)) }
+            val id = alloc<git_oid>()
+            while (git_revwalk_next(id.ptr, walk.value) == 0) {
+                val found = memScoped {
+                    val commit = lookupCommit(repo, id)
+                    try {
+                        val parents = git_commit_parentcount(commit).toInt()
+                        if (parents <= 1 && path in changedPaths(repo, commit, parents)) {
+                            DeviceNames.fromCommitMessage(git_commit_message(commit)?.toKString().orEmpty())
+                                ?: Conflicts.UNKNOWN_DEVICE
+                        } else {
+                            null
+                        }
+                    } finally {
+                        git_commit_free(commit)
+                    }
+                }
+                if (found != null) return found
+            }
+            return null
+        } finally {
+            git_revwalk_free(walk.value)
         }
     }
 

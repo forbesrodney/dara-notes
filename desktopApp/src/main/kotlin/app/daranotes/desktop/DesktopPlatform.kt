@@ -94,3 +94,25 @@ fun clientName(): String {
         else -> "Linux"
     }
 }
+
+/**
+ * The computer's name, for commit messages and merge conflict labels (Settings can override
+ * it): the Mac's Computer Name ("Rodney's MacBook Air"), Windows' computer name, or the Linux
+ * host name. Blank if none can be found.
+ */
+fun systemDeviceName(): String {
+    val os = System.getProperty("os.name").lowercase()
+    if ("mac" in os) {
+        // The name in System Settings > General > About, spaces and apostrophes included.
+        runCatching {
+            val p = ProcessBuilder("/usr/sbin/scutil", "--get", "ComputerName").redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText().trim()
+            if (p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS) && p.exitValue() == 0 && out.isNotBlank()) return out
+        }
+    }
+    if ("win" in os) System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }?.let { return it }
+    val host = runCatching { File("/etc/hostname").readText().trim() }.getOrNull()?.takeIf { it.isNotBlank() }
+        ?: runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrNull().orEmpty()
+    // "Rodneys-MacBook-Air.local" -> "Rodneys-MacBook-Air"
+    return host.substringBefore('.')
+}

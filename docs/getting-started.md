@@ -18,6 +18,9 @@ You can connect it to a repository later.
 
 *Commit author name* and *Commit author email* are recorded with each change the app saves
 to the repository (each commit), so you can tell which changes are yours.
+*Device name* says which device each change came from, and names this device's version
+of a note in a [merge conflict](troubleshooting.md#merge-conflicts). Left blank, it's the
+name the device gives itself.
 *Discard local copy and re-clone* deletes the copy on this device and clones it again;
 changes that haven't been pushed yet are lost.
 

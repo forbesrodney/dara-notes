@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.daranotes.core.GitSync
 import app.daranotes.ui.App
 
 class DaraNotesApp : Application() {
@@ -19,6 +20,10 @@ class DaraNotesApp : Application() {
         super.onCreate()
         // JGit reads ~/.gitconfig; give it a writable home inside app storage.
         System.setProperty("user.home", filesDir.absolutePath)
+        // The name in the phone's Settings > About ("Rodney's Pixel"), else its model ("Pixel 9").
+        GitSync.systemDeviceName = runCatching {
+            android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.DEVICE_NAME)
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: android.os.Build.MODEL.orEmpty()
         SyncScheduler.schedulePeriodic(this, AndroidSettings(this))
     }
 }

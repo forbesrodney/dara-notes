@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import app.daranotes.MainViewModel
 import app.daranotes.Screen
+import app.daranotes.core.DeviceNames
+import app.daranotes.core.GitSync
 import app.daranotes.core.CompletionDate
 import app.daranotes.core.DateOrder
 import app.daranotes.core.Dates
@@ -79,6 +81,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
     var token by remember { mutableStateOf(s.token) }
     var authorName by remember { mutableStateOf(s.authorName) }
     var authorEmail by remember { mutableStateOf(s.authorEmail) }
+    var deviceName by remember { mutableStateOf(s.deviceName) }
     var linkIndex by remember { mutableStateOf(s.linkFromIndex) }
     var indexFile by remember { mutableStateOf(s.indexFile) }
     var indexDaily by remember { mutableStateOf(s.indexDailyNotes) }
@@ -107,6 +110,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
     val dirty = remoteUrl.trim() != s.remoteUrl || branch.trim().ifBlank { "main" } != s.branch ||
         username.trim() != s.username || token.trim() != s.token ||
         authorName.trim() != s.authorName || authorEmail.trim() != s.authorEmail ||
+        DeviceNames.clean(deviceName) != s.deviceName ||
         linkIndex != s.linkFromIndex || indexFile.trim().ifBlank { "Index.md" } != s.indexFile || indexDaily != s.indexDailyNotes ||
         bullet != s.bullet || strike != s.strikeCompleted || lintEnabled != s.lintEnabled || spellEnabled != s.spellEnabled ||
         addDate != s.dateOnComplete || dateOrder != s.dateOrder || dateSep != s.dateSeparator ||
@@ -120,6 +124,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
         s.token = token.trim()
         s.authorName = authorName.trim()
         s.authorEmail = authorEmail.trim()
+        s.deviceName = DeviceNames.clean(deviceName)
         s.linkFromIndex = linkIndex
         s.indexFile = indexFile.trim().ifBlank { "Index.md" }
         s.indexDailyNotes = indexDaily
@@ -254,6 +259,13 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                     )
                     Field("Commit author name", authorName, { authorName = it })
                     Field("Commit author email", authorEmail, { authorEmail = it }, keyboard = KeyboardType.Email)
+                    val systemName = DeviceNames.clean(GitSync.systemDeviceName).ifBlank { GitSync.clientName }
+                    Field(
+                        "Device name",
+                        deviceName,
+                        { deviceName = it },
+                        hint = "Names this device's changes, and its side of a merge conflict. Blank: $systemName",
+                    )
                     Spacer(Modifier.height(8.dp))
                     if (!s.isConfigured) {
                         Button(

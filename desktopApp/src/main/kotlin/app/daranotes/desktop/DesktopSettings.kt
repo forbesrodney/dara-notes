@@ -27,6 +27,7 @@ class DesktopSettings : Settings {
         set(value) = Token.set(value)
     override var authorName by StringPref("author_name", "")
     override var authorEmail by StringPref("author_email", "")
+    override var deviceName by StringPref("device_name", "")
 
     override var linkFromIndex by BoolPref("link_from_index", false)
     override var indexFile by StringPref("index_file", "Index.md")

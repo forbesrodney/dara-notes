@@ -5,14 +5,20 @@ import org.eclipse.jgit.api.MergeCommand
 import org.eclipse.jgit.api.MergeResult
 import org.eclipse.jgit.api.ResetCommand
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.lib.ObjectId
+import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.lib.PersonIdent
 import org.eclipse.jgit.merge.MergeStrategy
+import org.eclipse.jgit.revwalk.RevSort
 import org.eclipse.jgit.revwalk.RevWalk
+import org.eclipse.jgit.revwalk.filter.RevFilter
 import org.eclipse.jgit.transport.RefSpec
 import org.eclipse.jgit.transport.RemoteRefUpdate
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
 import org.eclipse.jgit.treewalk.EmptyTreeIterator
 import org.eclipse.jgit.treewalk.TreeWalk
+import org.eclipse.jgit.treewalk.filter.AndTreeFilter
+import org.eclipse.jgit.treewalk.filter.PathFilter
 import org.eclipse.jgit.treewalk.filter.TreeFilter
 import okio.Path
 import java.io.File
@@ -122,14 +128,20 @@ internal object JGitEngine : GitEngine {
                             .include(remoteRef)
                             .setStrategy(MergeStrategy.RECURSIVE)
                             .setFastForward(MergeCommand.FastForwardMode.FF)
-                            .setMessage("Merge remote changes into ${GitSync.clientName} notes")
+                            .setMessage(DeviceNames.commitMessage("Merge remote changes into ${GitSync.deviceName(s)} notes", GitSync.deviceName(s)))
                             .call()
                         when (merge.mergeStatus) {
                             MergeResult.MergeStatus.CONFLICTING -> {
                                 conflicts = merge.conflicts?.keys?.toList().orEmpty()
+                                labelConflicts(repo, dir, conflicts, head, remoteRef.objectId, remoteRef.name, s)
                                 git.add().addFilepattern(".").call()
                                 git.commit()
-                                    .setMessage("Merge with conflicts (resolve markers in: ${conflicts.joinToString()})")
+                                    .setMessage(
+                                        DeviceNames.commitMessage(
+                                            "Merge with conflicts (resolve markers in: ${conflicts.joinToString()})",
+                                            GitSync.deviceName(s),
+                                        ),
+                                    )
                                     .setAuthor(ident(s)).setCommitter(ident(s))
                                     .call()
                             }
@@ -179,6 +191,57 @@ internal object JGitEngine : GitEngine {
         }
     }
 
+    /**
+     * Renames the sides of the conflicts the merge just wrote into [paths], from Git's "HEAD"
+     * and [theirsRef] to the devices each side's text came from (see [Conflicts.relabel]).
+     */
+    private fun labelConflicts(
+        repo: Repository,
+        dir: File,
+        paths: List<String>,
+        ours: ObjectId,
+        theirs: ObjectId,
+        theirsRef: String,
+        s: Settings,
+    ) {
+        val base = mergeBase(repo, ours, theirs)
+        for (path in paths) {
+            val file = File(dir, path)
+            if (!file.isFile) continue
+            val oursName = sideDevice(repo, ours, base, path) ?: GitSync.deviceName(s)
+            val theirsName = sideDevice(repo, theirs, base, path) ?: Conflicts.UNKNOWN_DEVICE
+            val text = file.readText()
+            val labeled = Conflicts.relabel(text, "HEAD", theirsRef, oursName, theirsName)
+            if (labeled != text) file.writeText(labeled)
+        }
+    }
+
+    private fun mergeBase(repo: Repository, a: ObjectId, b: ObjectId): ObjectId? =
+        RevWalk(repo).use { walk ->
+            walk.revFilter = RevFilter.MERGE_BASE
+            walk.markStart(walk.parseCommit(a))
+            walk.markStart(walk.parseCommit(b))
+            walk.next()?.id
+        }
+
+    /**
+     * The device that last changed [path] on one side of a merge: from the newest commit after
+     * [base] up to [tip] that changed it, merges aside. Null when no commit there changed it.
+     * A commit that doesn't say (made in VS Code, say) gives [Conflicts.UNKNOWN_DEVICE].
+     */
+    private fun sideDevice(repo: Repository, tip: ObjectId, base: ObjectId?, path: String): String? =
+        RevWalk(repo).use { walk ->
+            walk.sort(RevSort.COMMIT_TIME_DESC)
+            walk.markStart(walk.parseCommit(tip))
+            base?.let { walk.markUninteresting(walk.parseCommit(it)) }
+            walk.treeFilter = AndTreeFilter.create(PathFilter.create(path), TreeFilter.ANY_DIFF)
+            for (commit in walk) {
+                if (commit.parentCount > 1) continue
+                return DeviceNames.fromCommitMessage(commit.fullMessage) ?: Conflicts.UNKNOWN_DEVICE
+            }
+            null
+        }
+
     /** Stages additions, modifications and deletions and commits them. Returns files changed. */
     private fun commitAll(git: Git, s: Settings): Int {
         git.add().addFilepattern(".").call()
@@ -188,7 +251,7 @@ internal object JGitEngine : GitEngine {
         if (changed.isEmpty()) return 0
         val summary = if (changed.size <= 3) changed.joinToString() else "${changed.size} files"
         git.commit()
-            .setMessage("Update $summary from ${GitSync.clientName}")
+            .setMessage(DeviceNames.commitMessage("Update $summary from ${GitSync.deviceName(s)}", GitSync.deviceName(s)))
             .setAuthor(ident(s))
             .setCommitter(ident(s))
             .call()

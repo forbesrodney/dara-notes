@@ -63,8 +63,21 @@ data class EditTimes(val committed: Map<String, Long>, val uncommitted: Set<Stri
  * files are committed with conflict markers and reported so the user can tidy them up.
  */
 object GitSync {
-    /** Names this app in commit messages and the default author: "Android", "macOS", ... */
+    /** Names the platform in the default commit author: "Android", "macOS", ... */
     var clientName: String = "Android"
+
+    /**
+     * The device's own name, from the system ("Pixel 9", "Rodney's MacBook Air"), set at
+     * startup. Settings' device name overrides it; see [deviceName].
+     */
+    var systemDeviceName: String = ""
+
+    /**
+     * This device's name in commit messages and merge conflict labels: the one set in Settings,
+     * else the system's, else the platform's ([clientName]).
+     */
+    fun deviceName(s: Settings): String =
+        DeviceNames.clean(s.deviceName).ifBlank { DeviceNames.clean(systemDeviceName) }.ifBlank { clientName }
 
     /** The Git implementation; replaceable in tests. */
     var engine: GitEngine = platformGitEngine()

@@ -30,6 +30,7 @@ class AndroidSettings(context: Context) : Settings {
     override var token by StringPref(secure, "token", "")
     override var authorName by StringPref(prefs, "author_name", "")
     override var authorEmail by StringPref(prefs, "author_email", "")
+    override var deviceName by StringPref(prefs, "device_name", "")
 
     override var linkFromIndex by BoolPref(prefs, "link_from_index", false)
     override var indexFile by StringPref(prefs, "index_file", "Index.md")

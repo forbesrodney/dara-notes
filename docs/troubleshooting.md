@@ -3,20 +3,28 @@
 ## Merge conflicts
 
 When this device and another change the same lines of a note between syncs, Git can't
-combine them by itself. Nothing is lost: the app commits the note with both versions in
-it, between Git's conflict markers, and lists it at the top of the note list under
-*Conflicts to resolve*.
+combine them by itself. Nothing is lost: the app saves the note with both versions in it,
+each named after the device it came from, between marker lines:
 
 ```text
-<<<<<<< HEAD
-The line as this device has it.
+<<<<<<< Pixel 9
+The line as the Pixel had it.
 =======
-The line as the other device has it.
->>>>>>> refs/remotes/origin/main
+The line as the MacBook had it.
+>>>>>>> MacBook Air
 ```
 
-Open the note, keep what you want, and delete the rest along with the three marker lines.
-The next sync pushes the result.
+The sync that finds the conflict reports it at the top of the note list. While you edit the
+note, a *merge conflict* chip under the toolbar counts its conflicts. Tap it to see each
+one, with the start of both versions, and choose *Keep* one version or *Keep both* (one
+after the other). To combine them by hand instead, edit the note: keep what you want, and
+delete the rest along with the three marker lines. The next sync sends the result to your
+other devices.
+
+Each device's name comes from the device itself, such as the name in the phone's settings
+or the Mac's computer name. iPhones and iPads only tell apps their model, so they all show
+as *iPhone* or *iPad*; to tell yours apart, set *Device name* in Settings > *Repo*. A
+version edited somewhere else, such as in VS Code, shows as *another device*.
 
 To make conflicts rarer, let the app sync before you switch devices: open it, or pull down
 on the note list.

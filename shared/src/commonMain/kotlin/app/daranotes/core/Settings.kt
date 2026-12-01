@@ -15,6 +15,12 @@ interface Settings {
     var authorEmail: String
 
     /**
+     * This device's name in commit messages and merge conflict labels. Blank = the name the
+     * system gives the device (see [GitSync.deviceName]).
+     */
+    var deviceName: String
+
+    /**
      * Whether the app keeps [indexFile] up to date: links new notes from it and removes deleted
      * ones. Off by default; Foam itself gives no file a special role.
      */

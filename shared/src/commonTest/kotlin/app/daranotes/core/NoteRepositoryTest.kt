@@ -14,6 +14,7 @@ private class TestSettings : Settings {
     override var token = ""
     override var authorName = ""
     override var authorEmail = ""
+    override var deviceName = ""
     override var linkFromIndex = true
     override var indexFile = "Index.md"
     override var indexDailyNotes = false

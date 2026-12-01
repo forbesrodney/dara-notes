@@ -1,6 +1,7 @@
 package app.daranotes.ui
 
 import app.daranotes.core.CSpellConfig
+import app.daranotes.core.Conflicts
 import app.daranotes.core.SpellComments
 import app.daranotes.core.SpellIssue
 import app.daranotes.core.ioDispatcher
@@ -167,6 +168,10 @@ fun EditorScreen(vm: MainViewModel, screen: Screen.Editor, snackbar: SnackbarHos
     // Bumped when a rule is turned off in the markdownlint config, to check the note again.
     var lintConfigVersion by remember { mutableStateOf(0) }
     var showSpelling by remember { mutableStateOf(false) }
+    // Merge conflicts the last sync left in the note, found from its text, so they show on
+    // every device and until they're fixed.
+    val conflicts = remember(value.text) { Conflicts.find(value.text) }
+    var showConflicts by remember { mutableStateOf(false) }
     var suggestions by remember { mutableStateOf<List<String>?>(null) }
     var pickingVariable by remember { mutableStateOf(false) }
     var editingTags by remember { mutableStateOf(false) }
@@ -525,6 +530,7 @@ fun EditorScreen(vm: MainViewModel, screen: Screen.Editor, snackbar: SnackbarHos
                                 },
                             )
                         else -> ChipsAndCounts(value.text) {
+                            if (conflicts.isNotEmpty()) ConflictChip(conflicts.size) { showConflicts = true }
                             if (lintShown != null) LintChip(lintShown) { showIssues = true }
                             if (spelling.isNotEmpty()) SpellingChip(spelling.size) { showSpelling = true }
                         }
@@ -698,6 +704,19 @@ fun EditorScreen(vm: MainViewModel, screen: Screen.Editor, snackbar: SnackbarHos
                 lint = null
                 replaceText(LintComments.disableInNote(value.text))
             },
+        )
+    }
+    if (showConflicts && conflicts.isEmpty()) showConflicts = false
+    if (showConflicts) {
+        ConflictsDialog(
+            conflicts,
+            onDismiss = { showConflicts = false },
+            onJump = { c ->
+                showConflicts = false
+                value = value.copy(selection = TextRange(c.start))
+                runCatching { focus.requestFocus() }
+            },
+            onKeep = { c, keep -> replaceText(Conflicts.resolve(value.text, c, keep)) },
         )
     }
     if (showSpelling) {
