@@ -119,11 +119,14 @@
   // a box with one labeled section per version.
   const MARK = { ours: /^<{7}(?: (.*))?$/, base: /^\|{7}(?: (.*))?$/, split: /^={7}$/, theirs: /^>{7}(?: (.*))?$/ };
   // Keep in step with sideNames in ui/.../ConflictUi.kt.
+  // Labels start a line here, so the app's own wording is capitalized; device names are
+  // shown as written ("iPhone", not "IPhone").
   function sideNames(ours, theirs) {
     const git = l => !l || l === 'HEAD' || l.startsWith('refs/') || /^[0-9a-f]{7,40}$/.test(l);
-    if (git(ours) || git(theirs)) return ['first version', 'second version'];
-    if (ours.toLowerCase() === theirs.toLowerCase()) return [ours + ' (first)', theirs + ' (second)'];
-    return [ours, theirs];
+    if (git(ours) || git(theirs)) return ['First version', 'Second version'];
+    const shown = l => l === 'another device' ? 'Another device' : l; // Conflicts.UNKNOWN_DEVICE
+    if (ours.toLowerCase() === theirs.toLowerCase()) return [shown(ours) + ' (first)', shown(theirs) + ' (second)'];
+    return [shown(ours), shown(theirs)];
   }
   function markConflicts(src) {
     if (src.indexOf('<<<<<<<') < 0) return src;
@@ -144,7 +147,7 @@
       if (split < 0 || close < 0) continue;
       const names = sideNames((open[1] || '').trim(), (MARK.theirs.exec(bare(close))[1] || '').trim());
       lines[i] = comment('ours', names[0]);
-      if (base >= 0) lines[base] = comment('base', 'before both changes');
+      if (base >= 0) lines[base] = comment('base', 'Before both changes');
       lines[split] = comment('split', names[1]);
       lines[close] = comment('end', '');
       i = close;

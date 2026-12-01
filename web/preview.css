@@ -42,7 +42,6 @@ pre.mermaid { background: transparent; text-align: center; }
 .conflict-title { font-size: .85em; font-weight: 600; color: var(--missing); margin: 4px 0; }
 .conflict-side { border-top: 1px solid var(--border); padding-top: 4px; }
 .conflict-label { font-size: .8em; font-weight: 600; color: var(--muted); }
-.conflict-label::first-letter { text-transform: uppercase; } /* "first version" -> "First version" */
 .katex-display { overflow-x: auto; overflow-y: hidden; }
 .empty { color: var(--muted); font-style: italic; }
 
