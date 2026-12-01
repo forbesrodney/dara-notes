@@ -6,8 +6,15 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 /**
- * Settings in Java preferences (on macOS, ~/Library/Preferences/app.daranotes.plist), with
- * the access token in the system keychain.
+ * Settings in Java preferences, with the access token in the system keychain. Where Java
+ * keeps them:
+ * - macOS: under app/daranotes in ~/Library/Preferences/com.apple.java.util.prefs.plist,
+ *   a file shared with other Java apps (Java gives a node its own file only from three
+ *   levels deep). The Mac App Store version has the same file in its container,
+ *   ~/Library/Containers/app.daranotes/Data/Library/Preferences/.
+ * - Windows: the registry, HKEY_CURRENT_USER\Software\JavaSoft\Prefs\app\daranotes.
+ * - Linux: ~/.java/.userPrefs/app/daranotes/prefs.xml.
+ * See docs/getting-started.md, "Where things are kept".
  */
 class DesktopSettings : Settings {
     private val prefs: Preferences = Preferences.userRoot().node("app/daranotes")
