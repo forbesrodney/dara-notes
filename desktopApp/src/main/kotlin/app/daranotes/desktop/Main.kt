@@ -85,6 +85,11 @@ fun main() {
         }
     }
 
+    // The Mac app menu's About item opens the app's own About box, instead of Java's.
+    if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.APP_ABOUT)) {
+        Desktop.getDesktop().setAboutHandler { vm.aboutShown.value = true }
+    }
+
     application {
         if (quitting.value) {
             LaunchedEffect(Unit) {

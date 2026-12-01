@@ -1,5 +1,6 @@
 package app.daranotes
 
+import app.daranotes.core.AppVersion
 import app.daranotes.core.GitSync
 import app.daranotes.core.LintConfig
 import app.daranotes.core.LintResult
@@ -18,6 +19,7 @@ import platform.BackgroundTasks.BGAppRefreshTask
 import platform.BackgroundTasks.BGAppRefreshTaskRequest
 import platform.BackgroundTasks.BGTaskScheduler
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
@@ -29,6 +31,15 @@ class IosPlatform : AppPlatform {
     override val settings: Settings = IosSettings()
     override val fs: FileSystem = FileSystem.SYSTEM
     override val repoDir: Path = (appSupportDir() + "/repo").toPath()
+
+    /** The bundle's version and build (MARKETING_VERSION and CURRENT_PROJECT_VERSION). */
+    override val version: AppVersion by lazy {
+        val info = NSBundle.mainBundle
+        AppVersion(
+            info.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
+            (info.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toLongOrNull(),
+        )
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var soon: Job? = null

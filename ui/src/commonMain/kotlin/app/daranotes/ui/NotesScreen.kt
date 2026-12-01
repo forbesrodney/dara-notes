@@ -137,7 +137,14 @@ fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("Notes")
+                        // The app's name opens the About box (as does Settings, where it's easier to find).
+                        Tip("About Dara Notes") {
+                            Text(
+                                "Dara Notes",
+                                maxLines = 1,
+                                modifier = Modifier.clickable { vm.aboutShown.value = true },
+                            )
+                        }
                         syncSubtitle(sync, conflicted.isNotEmpty())?.let {
                             Text(
                                 it,

@@ -77,6 +77,9 @@ fun App(vm: MainViewModel) {
         }
         // New note, from the note list or Cmd+N anywhere: over the current screen, which is
         // left only once the note is created.
+        if (vm.aboutShown.value) {
+            AboutDialog(vm.platform.version, onDismiss = { vm.aboutShown.value = false })
+        }
         if (vm.newNoteRequested.value) {
             NewNoteDialog(
                 linked = vm.settings.linkFromIndex,

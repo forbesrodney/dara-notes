@@ -1,5 +1,6 @@
 package app.daranotes
 
+import app.daranotes.core.AppVersion
 import app.daranotes.core.LintConfig
 import app.daranotes.core.LintResult
 import app.daranotes.core.Settings
@@ -38,4 +39,7 @@ interface AppPlatform {
      * than in floating buttons, which suit thumbs on a phone.
      */
     val desktop: Boolean get() = false
+
+    /** The installed app's version and build number, for the About box. */
+    val version: AppVersion
 }

@@ -198,6 +198,12 @@ class MainViewModel(val platform: AppPlatform) : ViewModel() {
      */
     val newNoteRequested = mutableStateOf(false)
 
+    /**
+     * Whether the About box is showing, over the current screen: from the note list's title,
+     * Settings, or the Mac app menu's About item.
+     */
+    val aboutShown = mutableStateOf(false)
+
     /** Shows the New note dialog, from any screen once the app is set up. */
     fun requestNewNote() {
         if (Screen.Notes !in backStack) return // not set up yet

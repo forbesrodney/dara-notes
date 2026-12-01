@@ -63,6 +63,40 @@ val generateHelpPages by tasks.registering {
     }
 }
 
+/**
+ * The app icon's artwork, art/dara_icon.svg (made by scripts/app-icons.py), compiled into the
+ * app as AppIconArt.kt for the About box, so it always matches the icon. The SVG is a rounded
+ * square (rect) and one even-odd path; this takes their sizes, colors and path data.
+ */
+val generateAppIconArt by tasks.registering {
+    val svg = rootProject.layout.projectDirectory.file("art/dara_icon.svg")
+    val out = layout.buildDirectory.dir("generated/appicon/kotlin")
+    inputs.file(svg)
+    outputs.dir(out)
+    doLast {
+        val text = svg.asFile.readText()
+        fun attr(tag: String, name: String): String =
+            Regex("<$tag\\b[^>]*?\\s$name=\"([^\"]*)\"").find(text)?.groupValues?.get(1)
+                ?: error("art/dara_icon.svg: no $name on <$tag>")
+        val pathData = attr("path", "d")
+        val code = buildString {
+            appendLine("// Generated from art/dara_icon.svg by :ui:generateAppIconArt. Don't edit.")
+            appendLine("package app.daranotes.ui")
+            appendLine()
+            appendLine("internal object AppIconArt {")
+            appendLine("    const val SIZE = ${attr("svg", "width")}f")
+            appendLine("    const val CORNER = ${attr("rect", "rx")}f")
+            appendLine("    const val BACKGROUND = 0xFF${attr("rect", "fill").removePrefix("#")}")
+            appendLine("    const val FOREGROUND = 0xFF${attr("path", "fill").removePrefix("#")}")
+            appendLine("    val path: String = listOf(" + pathData.chunked(8000).joinToString(", ") { "\"$it\"" } + ").joinToString(\"\")")
+            appendLine("}")
+        }
+        val target = out.get().file("app/daranotes/ui/AppIconArt.kt").asFile
+        target.parentFile.mkdirs()
+        target.writeText(code)
+    }
+}
+
 kotlin {
     android {
         namespace = "app.daranotes.ui"
@@ -95,6 +129,7 @@ kotlin {
         matching { s -> listOf("apple", "ios", "macos", "native").any(s.name::startsWith) }.configureEach { languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi") }
         commonMain {
             kotlin.srcDir(generateHelpPages)
+            kotlin.srcDir(generateAppIconArt)
         }
         commonMain.dependencies {
             api(project(":shared"))

@@ -211,3 +211,33 @@ fun developerIdName(): String? {
     }.getOrDefault("")
     return Regex("\"Developer ID Application: (.+ \\($team\\))\"").find(out)?.groupValues?.get(1)
 }
+
+/**
+ * app-version.properties, for the About box: the version above (packageVersion) and the build
+ * number, as Android and iOS have them built in. The build number is the one the release
+ * scripts pass (-Pdaranotes.buildNumber), else BUILD_NUMBER, else the minutes since 1970 at
+ * the last commit, as scripts/build-number.sh works it out; so every build has one, including
+ * a run from Gradle and the Windows and Linux builds from CI.
+ */
+val commitBuildNumber: Provider<String> = providers.exec {
+    commandLine("git", "log", "-1", "--format=%ct")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { (it.trim().toLongOrNull()?.div(60))?.toString() ?: "" }
+val appBuildNumber: Provider<String> = providers.gradleProperty("daranotes.buildNumber")
+    .orElse(providers.environmentVariable("BUILD_NUMBER"))
+    .orElse(commitBuildNumber)
+val appVersionName = compose.desktop.application.nativeDistributions.packageVersion ?: ""
+val writeAppVersion by tasks.registering {
+    val out = layout.buildDirectory.dir("generated/app-version")
+    val version = appVersionName
+    val build = appBuildNumber
+    inputs.property("version", version)
+    inputs.property("build", build)
+    outputs.dir(out)
+    doLast {
+        val file = out.get().file("app-version.properties").asFile
+        file.parentFile.mkdirs()
+        file.writeText("version=$version\nbuild=${build.get().trim()}\n")
+    }
+}
+tasks.processResources { from(writeAppVersion) }

@@ -101,12 +101,13 @@ dependencies {
 }
 
 /**
- * The versionCode of release builds, which must rise with every Play upload: the minutes since
+ * The versionCode, which must rise with every Play upload: the minutes since
  * 1970-01-01 UTC at the last commit's committer time, the same number the iOS and Mac App Store
  * builds of that commit get (scripts/build-number.sh, which says how to read one as a date).
  * Play allows up to 2100000000, which this reaches in the year 5962. Worked out afresh each
  * build, even from the configuration cache. BUILD_NUMBER or -Pdaranotes.versionCode=N sets it
- * instead, for a second upload of the same commit.
+ * instead, for a second upload of the same commit. Debug builds get it too, so the About box
+ * shows which commit a sideloaded build came from.
  */
 abstract class CommitTimeVersionCode : ValueSource<Int, ValueSourceParameters.None> {
     @get:Inject abstract val exec: ExecOperations
@@ -130,7 +131,7 @@ val releaseVersionCode: Provider<Int> = providers.gradleProperty("daranotes.vers
     .orElse(providers.of(CommitTimeVersionCode::class.java) {})
 
 androidComponents {
-    onVariants(selector().withBuildType("release")) { variant ->
+    onVariants { variant ->
         variant.outputs.forEach { it.versionCode.set(releaseVersionCode) }
     }
 }

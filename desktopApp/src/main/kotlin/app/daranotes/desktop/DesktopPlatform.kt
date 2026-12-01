@@ -1,6 +1,7 @@
 package app.daranotes.desktop
 
 import app.daranotes.AppPlatform
+import app.daranotes.core.AppVersion
 import app.daranotes.core.GitSync
 import app.daranotes.core.LintConfig
 import app.daranotes.core.LintResult
@@ -24,6 +25,13 @@ class DesktopPlatform : AppPlatform {
     override val fs: FileSystem = FileSystem.SYSTEM
     override val repoDir: Path = File(appDataDir(), "repo").toOkioPath()
     override val desktop = true
+
+    /** From the app-version.properties that desktopApp/build.gradle.kts writes into the jar. */
+    override val version: AppVersion by lazy {
+        val props = java.util.Properties()
+        javaClass.getResourceAsStream("/app-version.properties")?.use(props::load)
+        AppVersion(props.getProperty("version", ""), props.getProperty("build")?.toLongOrNull())
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var periodic: Job? = null

@@ -1,6 +1,8 @@
 package app.daranotes
 
 import android.content.Context
+import android.os.Build
+import app.daranotes.core.AppVersion
 import app.daranotes.core.LintConfig
 import app.daranotes.core.LintResult
 import app.daranotes.core.Settings
@@ -17,6 +19,14 @@ class AndroidPlatform(context: Context) : AppPlatform {
     override fun scheduleSync() = SyncScheduler.schedulePeriodic(app, settings)
 
     override fun syncSoon() = SyncScheduler.syncSoon(app)
+
+    /** versionName and versionCode, from androidApp/build.gradle.kts. */
+    override val version: AppVersion by lazy {
+        val info = app.packageManager.getPackageInfo(app.packageName, 0)
+        @Suppress("DEPRECATION")
+        val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        AppVersion(info.versionName ?: "", code)
+    }
 
     override suspend fun lint(text: String, config: LintConfig): LintResult = Linter.lint(app, text, config)
 

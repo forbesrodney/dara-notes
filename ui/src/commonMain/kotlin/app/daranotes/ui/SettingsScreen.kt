@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -185,6 +186,11 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                         }
                     },
                     actions = {
+                        Tip("About Dara Notes") {
+                            IconButton(onClick = { focusManager.clearFocus(); vm.aboutShown.value = true }) {
+                                Icon(Icons.Outlined.Info, contentDescription = "About Dara Notes")
+                            }
+                        }
                         // Help is here too, for setting up before there's a note list.
                         Tip("Help") {
                             // Unfocus first, so no hidden field keeps the keyboard up.
