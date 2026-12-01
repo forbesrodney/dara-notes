@@ -30,6 +30,14 @@ in the note list's menu, or on the Settings screen; on a Mac, also the Help menu
 - **No GitHub account, or something you'd rather not post publicly:** email
   [support@snakepitsoftware.com](mailto:support@snakepitsoftware.com).
 
+## What's new
+
+[CHANGELOG.md](CHANGELOG.md) describes each release and release candidate, written for the
+people using the app. Expect it to lag a little behind the code: a section is written when a
+release or release candidate is tagged, not as each change is committed, so the newest
+changes aren't listed until the next one. To see them sooner, look at the
+[commits](https://github.com/forbesrodney/dara-notes/commits/main).
+
 ## Privacy
 
 The app keeps your notes and settings on your device and sends them only to the Git host you
@@ -236,7 +244,7 @@ each file they made.
 | `scripts/ios-run.sh` | Builds the iOS app and runs it in the iOS Simulator (optionally pass a simulator name or ID). |
 | `scripts/build-number.sh` | Prints the build number all the release builds use (see *Build numbers*); `BUILD_NUMBER` overrides it. |
 | `scripts/bump-version.sh` | Raises the version of all the apps together: `micro` (1.2.3 to 1.2.4), `minor` (1.3.0), `major` (2.0.0), or an exact version such as `1.4.0`. The build numbers aren't changed here; see *Build numbers*. `--dry-run` shows the change without writing it. Doesn't commit or tag. |
-| `scripts/changelog.sh` | Keeps `CHANGELOG.md` with git-cliff (`.cliff.toml`). With no argument, previews the changes since the last version tag. `release` adds the next version's section (worked out from the commit types, or `release v1.2.0`) below the header, keeping the rest of the file; then commit it and tag. `notes` prints a release's section for the GitHub release. `full` rebuilds the whole file, hand-written sections included. |
+| `scripts/changelog.sh` | Keeps `CHANGELOG.md` with git-cliff (`.cliff.toml`). With no argument, previews the changes since the newest tag, writing nothing. `release` adds the next version's section (worked out from the commit types, or `release v1.2.0`) below the header, keeping the rest of the file; `rc` does the same for a release candidate (`rc v1.2.0-rc.2`). `unreleased` adds or refreshes an Unreleased section, for a local draft; the committed file has none (see *What's new*). `notes` prints a release's section for the GitHub release. `full` rebuilds the whole file, hand-written sections included. The sections are reworded by hand for users before they're committed. |
 
 The JavaScript libraries are committed, so a checkout builds without Node.js or network
 access to the CDN. To upgrade one, change its version in `fetch-vendor.sh` (or in
