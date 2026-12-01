@@ -57,6 +57,20 @@ jobs:
           if command -v cygpath >/dev/null; then path="/$(cygpath -m "$zip")"; fi
           sed -i.bak "s|^distributionUrl=.*|distributionUrl=file\\://$path|" "$props" && rm "$props.bak"
           ./gradlew --version
+      # Gradle resolves its plugins first (Gradle's plugin portal, Maven Central, Google) and
+      # fails the whole run on one bad response, as it has for the Compose plugin. Resolve them
+      # in a step of their own, pausing and retrying, so a passing outage costs a minute instead
+      # of the run. Retries skip Gradle's cached failures (--refresh-dependencies).
+      - name: Resolve Gradle plugins
+        run: |
+          for attempt in 1 2 3; do
+            refresh=""
+            if [ "$attempt" -gt 1 ]; then refresh="--refresh-dependencies"; fi
+            if ./gradlew --no-daemon -q help $refresh; then exit 0; fi
+            echo "::warning::Resolving Gradle plugins failed (attempt $attempt of 3)"
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          exit 1
       - name: Build the packages
         # The bundled Java runtime is made from the Temurin 21 set up above.
         run: ./gradlew --no-daemon ${{ matrix.tasks }} -Pdaranotes.packagingJdk="$JAVA_HOME"
