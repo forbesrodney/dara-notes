@@ -1,5 +1,5 @@
 {
   "default": true,
-  "MD024": false,
+  "MD024": { "siblings_only": true },
   "MD013": false
 }
