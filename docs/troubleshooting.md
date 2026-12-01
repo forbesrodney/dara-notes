@@ -14,8 +14,10 @@ The line as the MacBook had it.
 >>>>>>> MacBook Air
 ```
 
-The sync that finds the conflict reports it at the top of the note list. While you edit the
-note, a *merge conflict* chip under the toolbar counts its conflicts. Tap it to see each
+In the note list, a note with a conflict shows the merge icon (two lines joining into one)
+and *Merge conflict*, and the top of the list names it under *Merge conflicts to resolve*,
+on every device, until it's fixed. Tap the note, or that line, to open it for editing. A
+*merge conflict* chip under the toolbar counts its conflicts. Tap it to see each
 one, with the start of both versions, and choose *Keep* one version or *Keep both* (one
 after the other). To combine them by hand instead, edit the note: keep what you want, and
 delete the rest along with the three marker lines. The next sync sends the result to your

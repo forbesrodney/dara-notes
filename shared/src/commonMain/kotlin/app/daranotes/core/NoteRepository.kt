@@ -17,7 +17,12 @@ class NoteRepository(val fs: FileSystem, val root: Path, private val settings: S
     fun lintConfig(): LintConfig = LintConfig.find(fs, root)
 
     private val ignoredDirs = setOf(".git", ".foam", ".vscode", ".github", "node_modules", "_site", "_layouts")
-    private val titleCache = HashMap<String, Pair<Long, String>>()
+    /**
+     * Each note's title and whether it has a merge conflict, as of its modification time and
+     * size (some file systems keep times only to the second; fixing a conflict changes the size).
+     */
+    private data class NoteInfo(val modified: Long, val size: Long, val title: String, val conflicted: Boolean)
+    private val infoCache = HashMap<String, NoteInfo>()
 
     private companion object {
         const val INVALID_CHARS = "\\:*?\"<>|"
@@ -57,19 +62,28 @@ class NoteRepository(val fs: FileSystem, val root: Path, private val settings: S
         .filter { it.endsWith(".md", ignoreCase = true) }
         .map { path ->
             val f = file(path)
-            Note(path, titleOf(path, f), modified(f))
+            val info = infoOf(path, f)
+            Note(path, info.title, info.modified, info.conflicted)
         }
         .sortedByDescending { it.modified }
 
-    private fun titleOf(path: String, f: Path): String = locked(titleCache) {
-        val mod = modified(f)
-        titleCache[path]?.let { (m, t) -> if (m == mod) return@locked t }
-        val lines = runCatching {
-            fs.read(f) { generateSequence { readUtf8Line() }.take(60).toList() }
-        }.getOrDefault(emptyList())
-        val title = extractTitle(lines) ?: f.name.substringBeforeLast('.')
-        titleCache[path] = mod to title
-        title
+    private fun titleOf(path: String, f: Path): String = infoOf(path, f).title
+
+    /**
+     * The note's title and whether it has merge conflict markers, read again only when the
+     * file has changed. Conflicts are found from the text, not from the sync that made them,
+     * so they show on every device and until they're fixed.
+     */
+    private fun infoOf(path: String, f: Path): NoteInfo = locked(infoCache) {
+        val meta = fs.metadataOrNull(f)
+        val mod = meta?.lastModifiedAtMillis ?: 0L
+        val size = meta?.size ?: -1L
+        infoCache[path]?.let { if (it.modified == mod && it.size == size) return@locked it }
+        val text = runCatching { fs.read(f) { readUtf8() } }.getOrDefault("")
+        val title = extractTitle(text.lineSequence().take(60).toList()) ?: f.name.substringBeforeLast('.')
+        val info = NoteInfo(mod, size, title, Conflicts.has(text))
+        infoCache[path] = info
+        info
     }
 
     private fun extractTitle(lines: List<String>): String? {
@@ -263,7 +277,7 @@ class NoteRepository(val fs: FileSystem, val root: Path, private val settings: S
         val to = file(newPath)
         to.parent?.let(fs::createDirectories)
         runCatching { fs.atomicMove(from, to) }.onFailure { throw IllegalStateException("Couldn't move $oldPath", it) }
-        titleCache.remove(oldPath)
+        infoCache.remove(oldPath)
 
         var links = 0
         var notes = 0

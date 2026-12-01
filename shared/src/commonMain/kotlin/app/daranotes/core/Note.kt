@@ -5,6 +5,8 @@ data class Note(
     val path: String,
     val title: String,
     val modified: Long,
+    /** The note has merge conflict markers a sync left in it (see [Conflicts]). */
+    val conflicted: Boolean = false,
 ) {
     /** Foam identifier: file name without extension. */
     val id: String get() = path.substringAfterLast('/').removeSuffix(".md")

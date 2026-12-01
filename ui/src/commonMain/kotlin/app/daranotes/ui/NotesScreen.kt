@@ -89,6 +89,8 @@ import kotlinx.coroutines.withContext
 fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
     val notes by vm.notes.collectAsState()
     val sync by vm.syncState.collectAsState()
+    // Notes with merge conflict markers, from their text: they stay listed until fixed.
+    val conflicted = remember(notes) { notes.filter { it.conflicted } }
     var query by rememberSaveable { mutableStateOf("") }
     // Create note from template: the templates to pick from, then the one picked, which asks
     // for a title in a dialog of its own. That opens a moment after the list closes: opened at
@@ -136,7 +138,7 @@ fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
                 title = {
                     Column {
                         Text("Notes")
-                        syncSubtitle(sync)?.let {
+                        syncSubtitle(sync, conflicted.isNotEmpty())?.let {
                             Text(
                                 it,
                                 style = MaterialTheme.typography.labelSmall,
@@ -269,7 +271,7 @@ fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            SyncStatusLine(sync)
+            SyncStatusLine(sync, conflicted) { vm.openPath(it.path, startEditing = true) }
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -295,9 +297,16 @@ fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
                 Box {
                     ListItem(
                         headlineContent = { Text(note.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        // A shape and words, not just a color, mark a note with a merge conflict.
+                        leadingContent = if (note.conflicted) {
+                            { Icon(MergeIcon, contentDescription = "Merge conflict") }
+                        } else {
+                            null
+                        },
                         supportingContent = {
                             Text(
-                                details + " · " + relativeTime(note.modified),
+                                (if (note.conflicted) "Merge conflict · " else "") +
+                                    details + " · " + relativeTime(note.modified),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodySmall,
@@ -306,7 +315,8 @@ fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
                         modifier = Modifier
                             .onRightClick { menuFor = note }
                             .combinedClickable(
-                                onClick = { vm.openPath(note.path) },
+                                // Straight to editing, where the merge conflict chip is.
+                                onClick = { vm.openPath(note.path, startEditing = note.conflicted) },
                                 onLongClick = { menuFor = note },
                             )
                             .padding(start = indent),
@@ -430,29 +440,37 @@ fun NotesScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
 }
 
 /** Routine sync status, for under the note list's title: "Syncing…" or "Synced 5 min ago". */
-private fun syncSubtitle(sync: SyncState): String? = when {
+private fun syncSubtitle(sync: SyncState, conflicted: Boolean): String? = when {
     sync.running -> "Syncing…"
     sync.lastError != null -> "Sync failed"
-    sync.conflicts.isNotEmpty() -> "Synced, with conflicts"
+    conflicted || sync.conflicts.isNotEmpty() -> "Synced, with conflicts"
     sync.lastSyncAt > 0 -> "Synced ${relativeTime(sync.lastSyncAt)}"
     else -> null
 }
 
 /**
- * A sync problem, across the top of the note list: the error or the conflicted files. It's
- * shown only while there is one, since the routine status fits under the title.
+ * A sync problem, across the top of the note list: the error, or the notes with merge
+ * conflicts. It's shown only while there is one, since the routine status fits under the
+ * title. Conflicted notes come from their text ([conflicted]), so the warning stays until
+ * they're fixed; other files with conflicts are only known from the sync that made them.
+ * Tapping a conflict warning opens the first conflicted note.
  */
 @Composable
-fun SyncStatusLine(sync: SyncState) {
+fun SyncStatusLine(sync: SyncState, conflicted: List<Note> = emptyList(), onOpen: (Note) -> Unit = {}) {
+    val notePaths = conflicted.map { it.path }
+    val others = sync.conflicts.filter { it !in notePaths && !it.endsWith(".md", ignoreCase = true) }
+    val all = notePaths + others
     val text = when {
         sync.running -> null
         sync.lastError != null -> "Sync error: ${sync.lastHint ?: sync.lastError}"
-        sync.conflicts.isNotEmpty() -> "Conflicts to resolve: ${sync.conflicts.joinToString()}"
+        all.isNotEmpty() -> "Merge conflicts to resolve: ${all.joinToString()}"
         else -> null
     } ?: return
+    val error = sync.lastError != null
     ListItem(
         leadingContent = {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+            if (error) Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+            else Icon(MergeIcon, contentDescription = null, tint = MaterialTheme.colorScheme.error)
         },
         headlineContent = {
             Text(
@@ -463,6 +481,7 @@ fun SyncStatusLine(sync: SyncState) {
                 overflow = TextOverflow.Ellipsis,
             )
         },
+        modifier = if (!error && conflicted.isNotEmpty()) Modifier.clickable { onOpen(conflicted.first()) } else Modifier,
     )
 }
 

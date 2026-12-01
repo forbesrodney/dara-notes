@@ -68,6 +68,18 @@ class NoteRepositoryTest {
         assertEquals(listOf("archive"), repo.folders())
     }
 
+    @Test fun marksNotesWithMergeConflictsUntilTheyAreFixed() {
+        repo.write("plain.md", "# Plain\n")
+        repo.write("clash.md", "# Clash\n\n<<<<<<< Pixel 9\nmine\n=======\ntheirs\n>>>>>>> MacBook Air\n")
+        repo.write("lookalike.md", "# Lookalike\n\n=======\n")
+        val conflicted = { repo.listNotes().filter { it.conflicted }.map { it.path } }
+        assertEquals(listOf("clash.md"), conflicted())
+        assertEquals("Clash", repo.listNotes().first { it.path == "clash.md" }.title)
+
+        repo.write("clash.md", "# Clash\n\ntheirs\n")
+        assertEquals(emptyList(), conflicted())
+    }
+
     @Test fun skipsGitAndFoamFolders() {
         repo.write(".git/HEAD", "ref")
         repo.write(".foam/templates/new-note.md", "# \$FOAM_TITLE\n")
