@@ -9,6 +9,15 @@
   public page listing your apps
   - App Store has nothing to fill in: its developer page is built from the account name
     and the published apps
+- [ ] tag v1.0.0 and put `CHANGELOG.md` back in the repository
+  - `git cliff --tag v1.0.0 -o CHANGELOG.md`, then read it over and edit it by hand
+  - commit it as `chore(release): 1.0.0` (skipped by `.cliff.toml`, like other chores)
+  - `git tag -a v1.0.0 -m "Dara Notes 1.0.0"` on that commit, then
+    `git push origin v1.0.0`
+  - until then, tag each test build `v1.0.0-rc.1`, `v1.0.0-rc.2` and so on, and keep them
+    (each marks what a build contained); `.cliff.toml` folds them into 1.0.0
+    (`ignore_tags`), so the changelog gets no RC sections
+  - optional: `gh release create v1.0.0` with the 1.0.0 section as its notes
 
 ## After Launch
 
