@@ -118,7 +118,7 @@ as GitHub pass. When a dictionary is updated, *Update* appears beside it.
 ### Fixing a word
 
 Misspelled words are underlined, and the *spelling issues* chip counts them (tap it for the
-list, and tap a word to go to it). With the cursor in an underlined word, a bar above the
+spelling issues list, and tap a word to go to it). With the cursor in an underlined word, a bar above the
 note offers corrections; tap one to use it. Its menu (the three dots at its end) offers:
 
 - *Ignore in this note*, which adds the word to a comment at the top of the note, as
@@ -216,8 +216,8 @@ Foam's link definitions.
 
 Settings > *Editing* > *Check Markdown with markdownlint* (off by default) checks the note
 as you edit, using your repository's markdownlint configuration, like the VS Code
-extension. Problems are highlighted; the *markdownlint issues* chip lists them (tap one to
-jump to it) and offers *Fix all* for the rules markdownlint can fix. See
+extension. Problems are highlighted; the *markdownlint issues* chip opens the markdownlint
+issues list (tap one to jump to it), which offers *Fix all* for the rules markdownlint can fix. See
 [Foam and repository settings](foam-settings.md) for where the configuration comes from.
 
 As with spelling, you can turn a rule off rather than fix it. Each issue's menu (the three
@@ -231,7 +231,7 @@ dots at its end) offers:
   config file, the app creates `.markdownlint.json`. It syncs with the rest of the
   repository. In a YAML config, a rule with settings of its own is left for you to edit.
 
-*Disable in current note*, in the issues list, puts `<!-- markdownlint-disable-file -->` at
+*Disable in current note*, in the markdownlint issues list, puts `<!-- markdownlint-disable-file -->` at
 the top instead, so markdownlint skips the note. Delete that line to check the note again.
 These are markdownlint's own comments, so VS Code follows them too, and any you type
 yourself work the same way.
