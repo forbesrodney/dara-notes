@@ -1,4 +1,4 @@
-# Finding and organizing notes
+1`# Finding and organizing notes
 
 ## The note list
 
@@ -22,8 +22,8 @@ exist yet, gets `- [[note]]` added at the end of the index's list of links. If t
 has Foam's link reference definitions at the bottom, the entry goes above them and a
 matching definition is added. Deleting a note removes both.
 
-- *Add daily notes to the index* includes daily notes, which are left out otherwise.
-- *Add missing notes to Index.md* links every note that isn't linked yet, for a repository
+- *Add daily notes to the index note* includes daily notes, which are left out otherwise.
+- *Add missing notes to the index note* links every note that isn't linked yet, for a repository
   you already had.
 - If the index note doesn't exist yet, the app creates it the way it creates a new note
   (from your [new-note template](templates.md), if you have one).

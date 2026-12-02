@@ -305,15 +305,22 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                     )
                     Toggle("Link new notes from the index note", linkIndex) { linkIndex = it }
                     if (linkIndex) {
-                        Toggle("Add daily notes to the index", indexDaily) { indexDaily = it }
+                        Toggle("Add daily notes to the index note", indexDaily) { indexDaily = it }
+                        if (s.isConfigured) {
+                            OutlinedButton(onClick = { persist(); vm.rebuildIndex() }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Add missing notes to the index note")
+                            }
+                        }
                     } else {
                         Text(
                             "Off, as in Foam: notes are tied together only by the links you write.",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    Field("Folder for new notes", newNoteDir, { newNoteDir = it }, hint = "Blank = repository root")
+                    Field("Daily notes folder", dailyDir, { dailyDir = it }, hint = "Used when the daily-note template has no filepath. Blank = journal")
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("List bullet", Modifier.weight(1f))
+                        Text("Preferred list bullet", Modifier.weight(1f))
                         listOf("-" to "Dash  -", "*" to "Asterisk  *").forEach { (c, label) ->
                             FilterChip(
                                 selected = bullet == c,
@@ -321,14 +328,6 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                                 label = { Text(label) },
                                 modifier = Modifier.padding(start = 8.dp),
                             )
-                        }
-                    }
-                    Field("Folder for new notes", newNoteDir, { newNoteDir = it }, hint = "Blank = repository root")
-                    Field("Daily notes folder", dailyDir, { dailyDir = it }, hint = "Used when the daily-note template has no filepath. Blank = journal")
-                    if (s.isConfigured && linkIndex) {
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = { persist(); vm.rebuildIndex() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Add missing notes to ${indexFile.ifBlank { "Index.md" }}")
                         }
                     }
                 }

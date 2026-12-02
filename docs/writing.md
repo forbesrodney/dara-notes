@@ -5,8 +5,8 @@
 Notes are plain Markdown, saved automatically as you type. New to Markdown? See
 [Markdown basics](markdown.md). Above the keyboard:
 
-- *All*, *Cut*, *Copy* and *Paste*. With nothing selected, *Cut* and *Copy* take the
-  current line.
+- *All* (select all), *Cut*, *Copy* and *Paste*. With nothing selected, *Cut* and *Copy*
+  take the current line.
 - A formatting toolbar: heading, bold, italic, checkbox, list, wikilink, superscript,
   subscript, math, footnote, Mermaid diagram, code and link. When it's wider than the
   screen, an arrow at either end shows there are more buttons that way; swipe the toolbar,
@@ -14,14 +14,15 @@ Notes are plain Markdown, saved automatically as you type. New to Markdown? See
 - Under the toolbar, a row with the note's word and line counts at its right end (the word
   count leaves out front matter and HTML comments). The merge conflict, markdownlint and
   spelling chips appear at its left when there are issues; on a narrow screen, the counts
-  make way for them (see [Merge conflicts](troubleshooting.md#merge-conflicts)). The spelling bar takes the whole row when the cursor is in a misspelled word. The
-  row is always there while you edit, so the note doesn't move as issues come and go.
+  make way for them (see [Merge conflicts](troubleshooting.md#merge-conflicts)). The
+  spelling bar takes the whole row when the cursor is in a misspelled word. The row is
+  always there while you edit, so the note doesn't move as issues come and go.
 
 Typing `[[` suggests notes to link to. Pressing Enter in a list starts the next item of
 the same kind (a bullet, the next number, or an unchecked checkbox); Enter on an empty
 item ends the list.
 
-Settings > *Notes* > *List bullet* picks `-` (the default) or `*` for the bullets the app
+Settings > *Notes* > *Preferred list bullet* picks `-` (the default) or `*` for the bullets the app
 writes. The list and checkbox buttons recognize items written with either.
 
 ### Keyboard shortcuts
@@ -191,8 +192,7 @@ made elsewhere, such as in VS Code, work too.
 ## Renaming and moving notes
 
 Long-press a note in the list (right-click with a mouse), or open the editor's menu, and
-choose *Rename* or *Move to folder*. Every link
-to the note is fixed: wikilinks (with aliases, headings and embeds), relative Markdown links
+choose *Rename* or *Move to folder*. Every link to the note is fixed: wikilinks (with aliases, headings and embeds), relative Markdown links
 and Foam's link reference definitions, and the moved note's own relative links. If the new
 name clashes with another note's, links get the folder too, so each still points at the
 right note. Links inside code are left alone.
