@@ -17,13 +17,15 @@ data class AppVersion(val name: String, val build: Long?) {
     /** Whether [build] is a real build number, not the 1 of a build made in Xcode or Android Studio. */
     val numbered: Boolean get() = build != null && build >= MIN_BUILD
 
-    /** "Build 29931503 (2026-11-28 18:23 UTC)", or "Development build". */
-    val buildLine: String
+    /** "Build 29931503", or "Development build". */
+    val buildLine: String get() = if (numbered) "Build $build" else "Development build"
+
+    /** When the build's commit was made, from its number: "2026-11-28 18:23 UTC"; null for a development build. */
+    val buildDate: String?
         get() {
-            if (!numbered) return "Development build"
+            if (!numbered) return null
             val t = Instant.fromEpochSeconds(build!! * 60).toLocalDateTime(TimeZone.UTC)
-            val date = "${t.year}-${Dates.pad(t.month.number)}-${Dates.pad(t.day)}"
-            return "Build $build ($date ${Dates.pad(t.hour)}:${Dates.pad(t.minute)} UTC)"
+            return "${t.year}-${Dates.pad(t.month.number)}-${Dates.pad(t.day)} ${Dates.pad(t.hour)}:${Dates.pad(t.minute)} UTC"
         }
 
     companion object {

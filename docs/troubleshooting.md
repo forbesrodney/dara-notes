@@ -81,3 +81,12 @@ so *Background sync every* is a minimum, not a schedule. The app always syncs wh
 The desktop app keeps your access token in the macOS Keychain. After you install or update
 the app, macOS may ask once whether Dara Notes may use it. Choose *Always Allow* so it
 doesn't ask again.
+
+## Reporting a problem
+
+If nothing here helps, open an issue on
+[GitHub Issues](https://github.com/forbesrodney/dara-notes/issues), or email
+[support@snakepitsoftware.com](mailto:support@snakepitsoftware.com) if you have no GitHub
+account or would rather not post publicly. Include the version and build from the About
+box: tap *Dara Notes* at the top of the note list, or the About button in Settings; on a
+Mac, choose *Dara Notes > About Dara Notes*.

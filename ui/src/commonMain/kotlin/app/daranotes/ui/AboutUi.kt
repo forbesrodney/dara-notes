@@ -82,7 +82,9 @@ fun AboutDialog(version: AppVersion, onDismiss: () -> Unit) {
                 SelectionContainer {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (version.name.isNotEmpty()) Text("Version ${version.name}", textAlign = TextAlign.Center)
+                        // On lines of their own, so a narrow screen or a large font never breaks one.
                         Text(version.buildLine, textAlign = TextAlign.Center)
+                        version.buildDate?.let { Text(it, textAlign = TextAlign.Center) }
                     }
                 }
                 Text("Rodney C Forbes", textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
