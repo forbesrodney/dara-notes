@@ -6,11 +6,59 @@ The format is loosely based on both the [Keep a Changelog](https://keepachangelo
 
 ---
 
+## [1.0.0-rc.2] - 2026-12-02
+
+The second release candidate of Dara Notes: Markdown notes kept in a Git repository
+you own, targeting Android, iPhone, iPad, Mac, Windows and Linux (distribution is
+still being worked out).
+
+### New
+
+- About box: shows the version, build number and build date, with a link to the
+  source on GitHub.
+  - Open it by tapping or clicking Dara Notes at the top of the note list, with the
+    About button in Settings, or on a Mac from the app menu.
+  - It's the easiest way to find this information if you need to report a problem.
+- Merge conflicts are easier to see and fix:
+  - A new Device name setting in Settings > Repo names this device. It defaults to
+    the name set on the device, such as "Pixel 9" or "MacBook Air", and becomes part
+    of each commit from that device. It also lets you tell apart devices that share a
+    name: Apple only lets apps see the model, so every iPhone shows as iPhone and
+    every iPad as iPad.
+  - The top of the note list lists the notes with merge conflicts to resolve.
+  - Each note with a conflict is marked in the note list.
+  - The editor shows which device each version came from, and the merge conflicts
+    list fixes each conflict by keeping one version or both.
+  - The preview shows each conflict as a box with both versions, each labeled.
+  - Notes with a merge conflict stay marked on every device until the conflict is
+    fixed.
+
+### Fixed
+
+- iPhone: the top bar no longer slides off the screen while typing.  
+  I missed this because I mostly tested with a Bluetooth keyboard, which keeps the
+  on-screen keyboard from appearing.
+
+### Changed
+
+- Settings > Repo: the `Discard local copy and re-clone` button is now
+  `Discard local copy`. It deletes the notes on this device and goes back to setup,
+  where you choose to clone again or start a local repository (clear `Remote URL`
+  first for a local one). It's the easiest way to remove every note from a device;
+  the repository on your Git host isn't touched.
+- Settings > Notes: reworded items for consistency and moved some things around.
+
+### Help and docs
+
+- Help pages reworded to be more accurate and less technical.
+- Privacy policy updated to name the developer, mention the new `Discard local copy`
+  button and give a new effective date.
+
 ## [1.0.0-rc.1] - 2026-11-28
 
-The first release of Dara Notes: Markdown notes kept in a Git repository you own,
-targeting Android, iPhone, iPad, Mac, Windows and Linux (distribution is still
-being worked out).
+The first release candidate of Dara Notes: Markdown notes kept in a Git repository
+you own, targeting Android, iPhone, iPad, Mac, Windows and Linux (distribution is
+still being worked out).
 
 ### Notes and syncing
 
