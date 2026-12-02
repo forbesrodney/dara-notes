@@ -60,7 +60,10 @@ Needs JDK 17 or newer (JDK 21 recommended) and the Android SDK (platform 37, bui
 3. *Open* this folder. Android Studio's own JDK works; to build with the same JDK as the
    command line, set *Settings > Build, Execution, Deployment > Build Tools > Gradle >
    Gradle JDK* to JDK 21 (for example Temurin, `/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home`).
-4. Run the *androidApp* configuration on an emulator or device.
+4. Run the *androidApp* configuration on an emulator or device. Android Studio creates it
+   when it opens the project; it builds the debug app, installs it and opens it. Android
+   Studio may also create others, such as *main*, *unitTest* or *androidTest*; they aren't
+   needed and can be deleted (*Edit Configurations...*).
 
 ### Command line
 
