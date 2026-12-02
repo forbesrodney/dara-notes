@@ -110,8 +110,7 @@ the window closes first, and the app gives up after 20 seconds.
 
 In the desktop app, the *Today* and *New note* buttons are in the toolbar. Cmd+N and Cmd+D
 (Ctrl+N and Ctrl+D on Windows and Linux) start a new note and open today's note from any
-screen; see
-[Keyboard shortcuts](writing.md#keyboard-shortcuts).
+screen; see [Keyboard shortcuts](writing.md#keyboard-shortcuts).
 
 ## Where things are kept
 

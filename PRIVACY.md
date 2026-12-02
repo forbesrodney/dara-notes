@@ -56,7 +56,8 @@ The app doesn't collect personal information from anyone, including children.
 ## Your choices
 
 You control what the app has: you can change or remove your token and settings in the app,
-delete notes, disconnect the repository, or uninstall the app. Data in your Git repository is
+delete notes, delete the app's copy of your notes (*Discard local copy* in Settings), or
+uninstall the app. Data in your Git repository is
 managed through your Git host.
 
 ## Changes

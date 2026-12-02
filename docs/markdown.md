@@ -83,7 +83,7 @@ For web pages, put the text in brackets and the address in parentheses. A bare a
 becomes a link by itself:
 
 ```markdown
-[Dara Notes](https://daranotes.app) or https://daranotes.app
+[Dara Notes](https://example.com) or https://example.com
 ```
 
 ## Images

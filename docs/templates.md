@@ -1,28 +1,32 @@
 # Templates
 
-Templates are Markdown files in your repository's `.foam/templates` folder, the same ones
-Foam uses. The app fills in their variables (such as `$FOAM_TITLE` or `$FOAM_DATE_YEAR`)
-when it makes a note from one. You can write and edit them in the app or in VS Code.
+Templates are Markdown files in your repository's `.foam/templates` folder, used as patterns
+for new notes. They can hold settings and variables that the app fills in when it makes a
+note from one. You can create and edit them in the app or in VS Code.
 
 ## The two default templates
 
 As in Foam, two templates are used automatically when they exist:
 
-- **`.foam/templates/new-note.md`** for every new note: from the *New note* button, from
-  following a link to a note that doesn't exist yet, and for a new index note.
-- **`.foam/templates/daily-note.md`** for daily notes, from the *Today* button.
+- **`.foam/templates/daily-note.md`** for daily notes, made with the *Today* button on the
+  note list.
+- **`.foam/templates/new-note.md`** for every other new note: made with the *New note*
+  button on the note list, by following a link to a note that doesn't exist yet, and for a
+  new index note.
 
-Without them, a new note starts with its title as a heading (`# Shopping List`), and a
-daily note with its date (`# 2026-11-13`).
+Without these templates, a new daily note starts with its date as a heading
+(`# 2026-11-13`), and any other new note with its title (`# Shopping List`). The app asks
+for the title when a note needs one, and names the file after it unless the template sets
+the file name.
 
 ## Editing templates in the app
 
-*Templates*, in the note list's menu, lists your templates:
+*Templates*, in the note list's menu, lists your templates, split into two groups:
 
 - **Used automatically:** `new-note.md` and `daily-note.md`. If one doesn't exist yet,
   *Create* makes it, starting out the same as a note without it, so nothing changes until
   you edit it.
-- **For Create note from template:** the others. *New template* asks for a name and starts
+- **For Create note from template:** all the others. *New template* asks for a name and starts
   one for you. The menu button beside a template renames its file or deletes it.
 
 Tap a template to open it. While editing, the *$ Variable* button in the toolbar lists every
@@ -70,7 +74,17 @@ tags: meeting
 | --- | --- |
 | `name` | The name shown in *Create note from template*. Without it, the file name is shown. |
 | `description` | A line shown under the name. |
-| `filepath` | Where the note goes, relative to the repository root. It can use the variables below. A leading `/`, or `/` and your repository's name, also means the repository root. |
+| `filepath` | The new note's folder and file name, relative to the repository root. It can use the variables below. |
+
+How `filepath` works:
+
+- It's always relative to the repository root, with or without a leading `/`.
+- If the first folder after a leading `/` has the repository's name, it's skipped. Foam
+  writes paths this way when the notes are one folder of a VS Code workspace with several
+  folders. In a repository named `notes`, `/notes/meetings/plan.md` and
+  `meetings/plan.md` are the same.
+- If it uses `$FOAM_TITLE`, `$FOAM_TITLE_SAFE` or `$FOAM_SLUG`, the app asks for a title
+  first.
 
 Without a `filepath`, a note goes in Settings > *Notes* > *Folder for new notes* (the
 repository root if blank), named after its title, such as `shopping-list.md`. A daily note
@@ -129,8 +143,8 @@ as in `$FOAM_DATE_WEEK_YEAR-W$FOAM_DATE_WEEK`, which gives `2026-W53`.
 
 ### The current time (VS Code's variables)
 
-VS Code's own snippet variables work too. They're always the moment the note is made, even
-for a daily note for another day.
+Many of VS Code's own snippet variables work too. They're always the moment the note is
+made, even for a daily note for another day.
 
 | Variable | Example |
 | --- | --- |

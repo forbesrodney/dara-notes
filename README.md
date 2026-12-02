@@ -54,13 +54,13 @@ Needs JDK 17 or newer (JDK 21 recommended) and the Android SDK (platform 37, bui
 
 1. Install Android Studio (`brew install --cask android-studio`) and choose the *Standard*
    setup, which puts the SDK in `~/Library/Android/sdk`.
-2. In *SDK Manager*, install *Android SDK Platform 37* and, for the emulator, the API 35
+2. In *SDK Manager*, install *Android SDK Platform 37* and, for the emulator, the API 36
    *Google APIs ARM 64 v8a System Image*; under *SDK Tools*, *Build-Tools 36.0.0* and
    *Command-line Tools (latest)*.
 3. *Open* this folder. Android Studio's own JDK works; to build with the same JDK as the
    command line, set *Settings > Build, Execution, Deployment > Build Tools > Gradle >
    Gradle JDK* to JDK 21 (for example Temurin, `/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home`).
-4. Run the *app* configuration on an emulator or device.
+4. Run the *androidApp* configuration on an emulator or device.
 
 ### Command line
 
@@ -155,10 +155,10 @@ How it differs from Android:
   (Windows: `%APPDATA%\Dara Notes\repo`; Linux: `~/.local/share/dara-notes/repo`).
   Settings are in Java preferences, and the access token in the system keychain (macOS
   Keychain, Windows Credential Manager, or the Secret Service on Linux).
-- **Sync:** *Sync every* runs on a timer while the app is open, with no 15-minute minimum; the
+- **Sync:** *Background sync every* runs on a timer while the app is open, with no 15-minute minimum; the
   app also syncs when its window comes to the front, and before it quits if edits are waiting
   to be pushed (the window closes first; it gives up after 20 seconds). The toolbar keeps a
-  sync button. Commits say "from macOS".
+  sync button.
 - **Preview, graph and markdownlint:** the same web pages as on Android, in JavaFX's WebView.
 
 ### iOS app
@@ -191,10 +191,10 @@ How it differs from Android:
 - **Storage:** the repository is cloned into the app's Application Support folder; settings are
   in `NSUserDefaults` and the access token in the Keychain (this device only, readable after
   the first unlock so background sync can use it).
-- **Sync:** *Sync every* asks iOS for a background refresh no sooner than that; iOS decides when
+- **Sync:** *Background sync every* asks iOS for a background refresh no sooner than that; iOS decides when
   it runs (usually while the phone is idle and online). The app also syncs when it opens, 30
   seconds after an edit while it's open, and when it goes to the background if edits are
-  waiting to be pushed (iOS allows about 30 seconds for that). Commits say "from iOS".
+  waiting to be pushed (iOS allows about 30 seconds for that).
 - **Preview, graph and markdownlint:** the same pages in WKWebView, served under a private
   `dara:` scheme. The pages' synchronous calls (resolving wikilinks, reading embedded notes)
   are answered through that scheme too.
@@ -212,7 +212,7 @@ time), from `scripts/build-number.sh` (Android's Gradle build works it out the s
 the same commit gives the same number everywhere and each new commit a higher one, as the
 stores require. Play's limit of 2100000000 is reached in the year 5962. To upload the same
 commit again, set a higher `BUILD_NUMBER` (`BUILD_NUMBER=29920300 scripts/ios-release.sh`;
-for Android, `BUILD_NUMBER` or `-Pdaranotes.versionCode`). Debug builds keep `versionCode` 1.
+for Android, `BUILD_NUMBER` or `-Pdaranotes.versionCode`). Debug builds get the same number.
 
 To read a build number (here 29920211) as a date:
 
@@ -316,7 +316,7 @@ folder), run the script, test, and commit the result.
   `src/jvmMain` (JavaFX web views for the desktop) and `src/iosMain`. Other platform services
   come through the `AppPlatform` interface.
 - **`web/`** is served to each app's web views at `/assets/` (Android bundles it as its assets
-  folder; the desktop app as resources; iOS will bundle it too).
+  folder; the desktop app as resources; iOS in its app bundle).
 - **`docs/`** holds the help as plain Markdown, with relative links between pages so they
   work on GitHub. The `:ui:generateHelpPages` Gradle task compiles these files and
   `PRIVACY.md` into `HelpPages.kt`, so each app shows the help for its own version, offline.
