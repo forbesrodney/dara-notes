@@ -82,6 +82,11 @@ Not all of these will become reality.
   - [ ] add to Linux Homebrew
 - macOS
   - [ ] add to macOS Homebrew
+- iOS
+  - [ ] let `scripts/ios-run.sh` install on a paired iPhone too (USB or Wi-Fi), so testing on a
+    device doesn't need Xcode open: build for the device with automatic signing
+    (`xcodebuild -allowProvisioningUpdates`), then `xcrun devicectl device install app` and
+    `device process launch`; pick the phone by name, or the first paired one
 - Windows
   - [ ] properly sign build
   - [ ] add to Microsoft Store
@@ -100,6 +105,52 @@ Not all of these will become reality.
         and email addresses, and note file names
     - a link to the product page, once the website is rewritten without donations
     - maybe the open source licenses of the libraries the app uses
+  - [ ] connect a local-only repository to a Git host without losing its notes; today adding
+    a URL means *Discard local copy*, which deletes them
+    - first: the remote is empty (the usual case: tried the app locally, then made a new
+      repository to sync): add it as `origin` and push; notes, history and edit dates all
+      survive, and nothing can conflict
+    - then: the remote already has notes: merge the two with
+      `--allow-unrelated-histories`, which keeps both histories
+      - with no common history, a same-named file with different content would become one
+        conflict covering most or all of the note, so never let Git conflict: before
+        merging, rename the local copy (`ideas (from Pixel).md`) and fix links to it, as
+        Rename does
+      - identical files merge cleanly as they are; files on one side only just combine
+      - `Index.md` will usually collide and get renamed too; tidy it by hand afterward
+    - check whether JGit and libgit2 both allow merging unrelated histories
+  - [ ] edit the repository's settings files in the app, so changing them doesn't need VS Code:
+    `.vscode/settings.json` (Foam and `cSpell.*`), `cspell.json` and the markdownlint config
+    (`.markdownlint.json`, `.jsonc`, `.yaml`, `.yml`, `.markdownlint-cli2.*`); see
+    docs/foam-settings.md for what the app reads from each
+    - first: a plain text editor for them, e.g. *Repository settings files* in Settings > Repo
+      (and an *Edit* link beside each file in the help page), listing the ones that exist and
+      offering to create the usual ones that don't
+      - a JSON editor rather than plain text, since nearly all of them are JSON (with
+        comments, as VS Code allows): monospace, syntax coloring, Enter keeps the indent and
+        indents after `{` or `[`, typing a closing bracket outdents it; no formatting toolbar,
+        preview, spelling or markdownlint
+      - checks the file on save and shows the line of an error, so a typo doesn't quietly
+        turn off the repository's lint or spelling settings
+      - markdownlint's YAML configs (`.yaml`, `.yml`) are the only non-JSON ones; edit those as
+        plain text with just the check on save, or leave them to VS Code
+    - later, if the text editor isn't enough: forms for the common parts, changing only what
+      was edited so comments and formatting survive (as *Add to dictionary* and *Turn off
+      MD013* already do)
+      - word lists (`words`, `ignoreWords`, `flagWords`): add, remove, sort
+      - markdownlint rules: each rule with its description, on or off, and its options
+      - Foam settings the app uses (daily note folder and so on)
+    - the point is non-developers on phones and tablets, who have no VS Code there; the
+      desktop could also offer *Open in external editor* (the system's editor for .json and
+      .yaml), cheap but desktop only, and with no check on save
+    - either way, warn when a settings file can't be read, wherever it was edited (VS Code,
+      an external editor, GitHub's website): today a typo makes the app treat the file as
+      empty without a word (FoamConfig's `vscode`, and CSpell.kt likewise; check what
+      markdownlint does with a broken config, which LintModel.kt passes it as it is), so the
+      repository's settings quietly stop applying; e.g. a line in the sync
+      status or Settings naming the file and the line of the error
+    - not: showing dotfiles in the note list; it would show `.git` and `.obsidian` clutter, and
+      opening any file as text invites editing things the app doesn't understand
   - [ ] ability to encrypt the repo with PGP keys, compatible with git-remote-gcrypt (roughly 4-6 weeks)
     - only the remote is encrypted (packs plus an encrypted manifest); the local repo stays plain,
       so merging, history and edit dates work as now
