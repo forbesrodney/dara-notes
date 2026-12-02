@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective November 30, 2026
+Effective December 2, 2026
 
 This policy covers Dara Notes for Android, iOS, macOS, Windows and Linux (together, "the app"),
 made by Rodney C Forbes under the Snakepit Software name. In short: your notes stay on your device
