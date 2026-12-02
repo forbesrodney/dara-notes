@@ -143,6 +143,28 @@ class MainViewModel(val platform: AppPlatform) : ViewModel() {
         }
     }
 
+    /** Whether [discardLocalCopy] is still deleting the repository; setting up waits for it. */
+    val discarding = mutableStateOf(false)
+
+    /**
+     * Deletes the repository on this device and goes back to setting one up, as on first
+     * launch, with the settings kept: the setup screen's button then clones the remote, or
+     * creates a new local repository if there's none. Edits not yet pushed are lost.
+     */
+    fun discardLocalCopy() {
+        platform.takePendingSync()
+        settings.cloned = false
+        platform.scheduleSync() // not set up: cancels background sync
+        backStack.clear()
+        backStack.add(Screen.Settings)
+        discarding.value = true
+        viewModelScope.launch(ioDispatcher) {
+            runCatching { platform.fs.deleteRecursively(repo.root) }
+            _notes.value = emptyList()
+            discarding.value = false
+        }
+    }
+
     fun cloneRepository(onDone: () -> Unit) {
         viewModelScope.launch {
             GitSync.cloneFresh(repo.root, settings)

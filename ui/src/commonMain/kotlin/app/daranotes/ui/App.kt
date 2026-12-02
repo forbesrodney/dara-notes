@@ -56,7 +56,11 @@ fun App(vm: MainViewModel) {
             val helpOverSettings = screen is Screen.Help && vm.backStack.lastOrNull { it !is Screen.Help } == Screen.Settings
             if (screen == Screen.Settings || helpOverSettings) {
                 Box(if (helpOverSettings) Modifier.notPlaced() else Modifier) {
-                    SettingsScreen(vm, snackbar, active = !helpOverSettings)
+                    // Recreated when the repository is set up or discarded, so it shows the
+                    // right buttons (the settings themselves are saved by then).
+                    key(vm.settings.isConfigured) {
+                        SettingsScreen(vm, snackbar, active = !helpOverSettings)
+                    }
                 }
             }
             when (screen) {

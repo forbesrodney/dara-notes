@@ -14,15 +14,19 @@ token? See [Setting up GitHub](#setting-up-github) first.
 3. Tap *Clone repository*. Your other devices connect the same way, with the same URL.
 
 To keep notes on this device only, leave the URL blank and tap *Create local repository*.
-You can connect it to a repository later.
+Connecting it to a Git host later means starting over (see *Discard local copy* below),
+which deletes the notes on this device, so copy out any you want to keep first.
 
 *Commit author name* and *Commit author email* are recorded with each change the app saves
 to the repository (each commit), so you can tell which changes are yours.
 *Device name* says which device each change came from, and names this device's version
 of a note in a [merge conflict](troubleshooting.md#merge-conflicts). Left blank, it's the
 name the device gives itself.
-*Discard local copy and re-clone* deletes the copy on this device and clones it again;
-changes that haven't been pushed yet are lost.
+*Discard local copy* deletes the notes on this device and takes you back to setting up, as
+on first launch, with your settings kept: tap *Clone repository* to clone again, or clear
+the URL and tap *Create local repository* to start a new local one. Changes that haven't
+been synced yet are lost, and so is everything in a local-only repository. Saving a new
+URL or branch does the same, after asking.
 
 ## Setting up GitHub
 

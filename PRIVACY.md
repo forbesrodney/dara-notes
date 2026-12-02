@@ -2,8 +2,8 @@
 
 Effective November 30, 2026
 
-This policy covers Dara Notes for Android, iOS and macOS (together, "the app"), made
-by Rodney C Forbes under the Snakepit Software name. In short: your notes stay on your device
+This policy covers Dara Notes for Android, iOS, macOS, Windows and Linux (together, "the app"),
+made by Rodney C Forbes under the Snakepit Software name. In short: your notes stay on your device
 and in the Git repository you choose. The app has no accounts, no analytics, no advertising
 and no tracking, and the developer never receives your notes or your settings.
 
@@ -17,8 +17,8 @@ Everything the app stores is kept on your device, in the app's own private stora
   your preferences in the app.
 - **Spelling dictionaries** you download, if you switch on spell checking.
 - **Your access token**, if you enter one: kept in your system's secure storage (Android's
-  encrypted preferences, the iOS Keychain or the macOS Keychain), and used only to sign in to
-  your Git host.
+  encrypted preferences, the iOS or macOS Keychain, Windows Credential Manager or Linux Secret
+  Service), and used only to sign in to your Git host.
 
 On Android, the app's data is excluded from system backups. Uninstalling the app deletes all of
 it from the device.

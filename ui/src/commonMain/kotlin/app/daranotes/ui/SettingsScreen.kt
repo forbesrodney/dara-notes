@@ -98,7 +98,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
     var dailyDir by remember { mutableStateOf(s.dailyDirOverride) }
     var autoSync by remember { mutableStateOf(s.autoSyncMinutes.toString()) }
     var syncAfterEdit by remember { mutableStateOf(s.syncAfterEdit) }
-    var confirmReclone by remember { mutableStateOf(false) }
+    var confirmDiscardCopy by remember { mutableStateOf(false) }
 
     // Tabs are pages of a pager, so you can swipe between them as well as tap.
     val pager = rememberPagerState(pageCount = { 4 })
@@ -146,7 +146,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
     }
 
     fun save() {
-        if (repoChanged) confirmReclone = true
+        if (repoChanged) confirmDiscardCopy = true
         else { persist(); vm.back(); vm.syncNow() }
     }
 
@@ -154,7 +154,8 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
     BackHandler(enabled = active && dirty && s.isConfigured) { confirmDiscard = true }
 
     // Cmd+N or Cmd+D with unsaved changes: ask first, as Back does, then do it once Settings
-    // is saved or discarded. (Not after Save & re-clone: the re-clone is the thing to watch.)
+    // is saved or discarded. (Not after a save that discards the local copy: setting up again
+    // comes first.)
     var afterLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
     val guarded = dirty && s.isConfigured
     DisposableEffect(guarded) {
@@ -200,7 +201,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                         }
                         if (s.isConfigured) {
                             TextButton(onClick = ::save, enabled = dirty && !sync.running) {
-                                Text(if (repoChanged) "Save & re-clone" else "Save")
+                                Text("Save")
                             }
                         }
                     },
@@ -276,7 +277,7 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                     if (!s.isConfigured) {
                         Button(
                             onClick = { persist(); vm.cloneRepository {} },
-                            enabled = !sync.running,
+                            enabled = !sync.running && !vm.discarding.value,
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(if (sync.running) "Working…" else if (remoteUrl.isBlank()) "Create local repository" else "Clone repository") }
                         Text(
@@ -285,8 +286,8 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        OutlinedButton(onClick = { confirmReclone = true }, enabled = !sync.running, modifier = Modifier.fillMaxWidth()) {
-                            Text("Discard local copy and re-clone")
+                        OutlinedButton(onClick = { confirmDiscardCopy = true }, enabled = !sync.running, modifier = Modifier.fillMaxWidth()) {
+                            Text("Discard local copy")
                         }
                     }
                     sync.lastError?.let {
@@ -399,24 +400,38 @@ fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState, active: Boole
                 TextButton(onClick = { leaveThen(saving = false) }) { Text("Discard") }
             },
             dismissButton = {
-                TextButton(onClick = { leaveThen(saving = true) }) { Text(if (repoChanged) "Save & re-clone" else "Save") }
+                TextButton(onClick = { leaveThen(saving = true) }) { Text("Save") }
             },
         )
     }
 
-    if (confirmReclone) {
+    // From Discard local copy, or saving a new remote or branch: either way the copy on this
+    // device goes, and the repository is set up again from the setup screen (clone, or create
+    // a local one), so nothing happens behind your back.
+    if (confirmDiscardCopy) {
         AlertDialog(
-            onDismissRequest = { confirmReclone = false },
-            title = { Text("Re-clone repository?") },
-            text = { Text("The local copy is deleted and cloned again. Changes that have not been pushed will be lost.") },
+            onDismissRequest = { confirmDiscardCopy = false },
+            title = { Text("Discard local copy?") },
+            text = {
+                Text(
+                    (if (repoChanged) "Changing the repository or branch starts over. " else "") +
+                        "The notes on this device are deleted, then you set up the repository again, " +
+                        "as on first launch. " +
+                        if (s.remoteUrl.isBlank()) {
+                            "This repository is only on this device, so its notes will be gone for good."
+                        } else {
+                            "Changes that haven't been synced will be lost."
+                        },
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
-                    confirmReclone = false
+                    confirmDiscardCopy = false
                     persist()
-                    vm.cloneRepository {}
-                }) { Text("Re-clone") }
+                    vm.discardLocalCopy()
+                }) { Text("Discard") }
             },
-            dismissButton = { TextButton(onClick = { confirmReclone = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDiscardCopy = false }) { Text("Cancel") } },
         )
     }
 }
