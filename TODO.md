@@ -4,7 +4,7 @@
 ## Before Launch
 
 - [ ] rewrite the website
-- [ ] About box, so every release shows its version (the app shows none anywhere yet, which
+- [x] About box, so every release shows its version (the app shows none anywhere yet, which
   bug reports need); keep it small, the rest is in Future Ideas
   - rename the notes list's title from "Notes" to "Dara Notes" and make it a button that
     opens the About box
