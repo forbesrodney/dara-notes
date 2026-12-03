@@ -82,6 +82,29 @@ The desktop app keeps your access token in the macOS Keychain. After you install
 the app, macOS may ask once whether Dara Notes may use it. Choose *Always Allow* so it
 doesn't ask again.
 
+## Removing the app completely
+
+Uninstalling the app never touches your repository on your Git host. To remove everything
+from a device:
+
+1. In Settings > *Repo*, clear *Access token* and save. That deletes the token from the
+   system's secure storage, which uninstalling doesn't always do (on an iPhone or iPad, the
+   Keychain keeps it).
+2. Uninstall the app.
+3. On a computer, also delete the app's folder and settings, listed under
+   [Where things are kept](getting-started.md#where-things-are-kept):
+   - **Windows:** the `%APPDATA%\Dara Notes` folder, and the registry key
+     `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\app\daranotes` (with Registry Editor).
+   - **macOS:** the `Dara Notes` folder in `~/Library/Application Support` or, for the App
+     Store version, the `~/Library/Containers/app.daranotes` folder (shown as *Dara Notes*).
+     The `.dmg` version's settings are in a file shared with other Java apps, so leave that
+     file alone; what's left in it is small and harmless.
+   - **Linux:** the `~/.local/share/dara-notes` folder and the
+     `~/.java/.userPrefs/app/daranotes` folder.
+
+On Android, uninstalling removes everything else by itself; on an iPhone or iPad, so does
+deleting the app.
+
 ## Reporting a problem
 
 If nothing here helps, open an issue on
