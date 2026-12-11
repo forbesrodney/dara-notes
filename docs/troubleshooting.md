@@ -82,6 +82,25 @@ The desktop app keeps your access token in the macOS Keychain. After you install
 the app, macOS may ask once whether Dara Notes may use it. Choose *Always Allow* so it
 doesn't ask again.
 
+## Linux shows a "Permission denied" notice while installing
+
+Installing the `.deb` from your Downloads folder with `sudo apt install` may end with:
+
+```text
+Notice: Download is performed unsandboxed as root as file '.../dara-notes_1.0.0_amd64.deb'
+couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
+```
+
+It's harmless: the app installed correctly. apt reads packages as a limited user, which
+can't see into your home folder, so it read the file as root instead and says so. To avoid
+the notice, copy the file somewhere every user can read, such as `/tmp`, and install it
+from there:
+
+```bash
+cp ~/Downloads/dara-notes_*.deb /tmp/
+sudo apt install /tmp/dara-notes_*.deb
+```
+
 ## Removing the app completely
 
 Uninstalling the app never touches your repository on your Git host. To remove everything
