@@ -24,11 +24,16 @@ in the note list's menu, or on the Settings screen; on a Mac, also the Help menu
 
 ## Support
 
-- **Bugs and feature requests:** open an issue on
+- **Bugs:** open an issue on
   [GitHub Issues](https://github.com/forbesrodney/dara-notes/issues). Check the
   [Troubleshooting](docs/troubleshooting.md) page first; your problem may already be answered
   there. Say which version you have: the About box shows it (tap *Dara Notes* at the top of
   the note list, or the About button in Settings; on a Mac, *Dara Notes > About Dara Notes*).
+- **Feature ideas:** suggest them in
+  [Ideas](https://github.com/forbesrodney/dara-notes/discussions/categories/ideas) on GitHub
+  Discussions.
+- **Questions:** ask in
+  [Q&A](https://github.com/forbesrodney/dara-notes/discussions/categories/q-a).
 - **No GitHub account, or something you'd rather not post publicly:** email
   [support@snakepitsoftware.com](mailto:support@snakepitsoftware.com).
 
