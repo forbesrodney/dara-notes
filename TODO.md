@@ -31,6 +31,10 @@
   public page listing your apps
   - App Store has nothing to fill in: its developer page is built from the account name
     and the published apps
+- [ ] test on each phone and tablet with only its on-screen keyboard (no Bluetooth
+  keyboard), as most people use it: write a note, use the formatting toolbar and the chips,
+  fix a merge conflict, and change settings; watch for anything the keyboard covers or
+  pushes off the screen (the iPhone top bar bug was missed this way)
 - [ ] tag v1.0.0 and finish its `CHANGELOG.md` section
   - don't rebuild the file with `git cliff` or `scripts/changelog.sh full`: that would
     replace the hand-written sections
@@ -105,6 +109,22 @@ Not all of these will become reality.
         and email addresses, and note file names
     - a link to the product page, once the website is rewritten without donations
     - maybe the open source licenses of the libraries the app uses
+  - [ ] desktop crash log, always on (an opt-in setting would miss the first crash, which is
+    usually the one that matters); first wanted for the web view error in Known Issues
+    - on an unexpected error, write the stack trace, time, version and build to
+      `crash.log` in the app's data folder, then show the error dialog as now (Compose's
+      default dialog shows only the message, and nothing reaches the terminal); keep the
+      newest few crashes, not an ever-growing file
+    - show it in the About box when one exists: where the file is, with *Copy* and
+      *Delete* (next to the copy-version-info button above), not in Settings
+    - the trace can hold local paths with the user's name; say so where it's copied, since
+      a GitHub issue is public
+    - PRIVACY.md says no crash reporting: still true (the file never leaves the device
+      unless the user sends it), but mention the file there
+    - Android and iOS already get crash reports from Play Console and TestFlight; add the
+      log there too only if those miss something
+    - Settings tabs: if Settings ever needs more than its four tabs, switch the tab row to
+      `PrimaryScrollableTabRow`, which scrolls like the editor's toolbar
   - [ ] connect a local-only repository to a Git host without losing its notes; today adding
     a URL means *Discard local copy*, which deletes them
     - first: the remote is empty (the usual case: tried the app locally, then made a new
@@ -395,6 +415,37 @@ Not all of these will become reality.
     wrongly colored frame, or the old view)
   - on the desktop, the preview's first draw in the JavaFX web view flashed before; that may
     be one cause, but not all of them
+- Desktop: opening a web view (the preview or the graph) sometimes shows an error dialog,
+  "performMeasureAndLayout called during measure layout", and the app quits when it's
+  dismissed; can't be made to happen on purpose yet
+  - 2026-12-03, Windows 11 ARM VM (VMware Fusion), the x86-64 `.msi` under emulation:
+    the first preview after launch; the preview still appeared behind the dialog; later
+    first previews, including the same note, opened fine (about 1 in 4)
+  - 2026-12-03, Ubuntu ARM64 VM on the same Mac, the native `linux-arm64` build: several
+    launches with no error on the preview, which also opened much faster than on Windows;
+    then the same error when opening the graph
+  - so it isn't Windows-only or caused by emulation; both views are a JavaFX web view in a
+    Compose `SwingPanel` (`ui/src/jvmMain/.../PlatformViews.jvm.kt`), the likeliest suspect;
+    never seen on macOS so far
+  - the message comes from Compose (layout started again while one was running); the
+    dialog shows no stack trace
+  - next: on Linux, start the app from a terminal (`/opt/dara-notes/bin/Dara\ Notes`), which
+    may print the stack trace when it happens; otherwise add a crash log (the stack trace
+    written to a file in the app's data folder)
+
+- a stale `.git/index.lock` stops every sync until it's deleted by hand ("index is locked")
+  - 2026-12-03, Ubuntu ARM64 VM: right after the app crashed (likely the web view error
+    above, mid-sync) or was quit during a sync; deleting the lock and restarting fixed it
+  - Git writes the lock while it changes the index and removes it after; a process that
+    dies in between leaves it behind, and JGit and libgit2 both refuse to go on
+  - the app runs one sync at a time (GitSync), so when no sync is running, a lock left in
+    its repository is stale; delete it before syncing (maybe only when it's older than a
+    minute, in case the user runs Git in that folder too), or show a plain error with a
+    button that removes it
+  - check the other lock files Git can leave (`HEAD.lock`, `refs/...lock`, `config.lock`)
+  - quitting the desktop app waits up to 20 seconds for a sync; check what happens when it
+    gives up in the middle of one, and on Android and iOS when the system stops the app
+    during a background sync
 
 ## Not Planned
 
