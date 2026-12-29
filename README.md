@@ -39,8 +39,9 @@ in the note list's menu, or on the Settings screen; on a Mac, also the Help menu
 
 ## What's new
 
-[CHANGELOG.md](CHANGELOG.md) describes each release and release candidate, written for the
-people using the app. Expect it to lag a little behind the code: a section is written when a
+[CHANGELOG.md](CHANGELOG.md) describes each release, written for the people using the app.
+Release candidates are listed too, until the full release is ready and its section replaces
+theirs. Expect it to lag a little behind the code: a section is written when a
 release or release candidate is tagged, not as each change is committed, so the newest
 changes aren't listed until the next one. To see them sooner, look at the
 [commits](https://github.com/forbesrodney/dara-notes/commits/main).
