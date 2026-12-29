@@ -3,53 +3,19 @@
 
 ## Before Launch
 
-- [ ] rewrite the website
-- [x] About box, so every release shows its version (the app shows none anywhere yet, which
-  bug reports need); keep it small, the rest is in Future Ideas
-  - rename the notes list's title from "Notes" to "Dara Notes" and make it a button that
-    opens the About box
-  - also reachable from Settings (a tappable title isn't obvious), and from the app menu's
-    About item on macOS
-  - shows "Dara Notes", the version, the build number with its date, "Rodney C Forbes" and a
-    link to the GitHub repository:
-
-    ```text
-    Dara Notes 1.0.0
-    Build 29931503 (2026-11-28 18:23 UTC)
-    ```
-
-  - the date comes from the build number (minutes since 1970-01-01 UTC at the commit), so
-    the app works it out itself; it doesn't depend on tags, which store builds usually
-    aren't on (the tag comes on release day); a build made with `BUILD_NUMBER` shows a
-    wrong date, but the right version
-  - read the version each platform already has (Android's `versionName` and `versionCode`,
-    the iOS and macOS bundle versions, the desktop app's version), so the build scripts
-    don't change; `scripts/build-commit.sh` turns the build number back into the commit
-  - needs new builds for every store, before the ones uploaded for launch
 - [ ] update Google Play Console's screen shots and other app store information
 - [ ] Google Play: fill out the developer profile (Manage account > Developer account), the
   public page listing your apps
   - App Store has nothing to fill in: its developer page is built from the account name
     and the published apps
-- [ ] test on each phone and tablet with only its on-screen keyboard (no Bluetooth
-  keyboard), as most people use it: write a note, use the formatting toolbar and the chips,
-  fix a merge conflict, and change settings; watch for anything the keyboard covers or
-  pushes off the screen (the iPhone top bar bug was missed this way)
-- [ ] tag v1.0.0 and finish its `CHANGELOG.md` section
-  - don't rebuild the file with `git cliff` or `scripts/changelog.sh full`: that would
-    replace the hand-written sections
-  - rename the newest RC section to `## [1.0.0] - <release date>`, and add what changed
-    since that RC (`scripts/changelog.sh` previews it), reworded for users
-  - the committed file has no Unreleased section (see the README's *What's new*), so check
-    `git diff` that none slipped in
+- [ ] finish the 1.0.0 section of `CHANGELOG.md` once Apple approves
+  - replace `YYYY-MM-DD` with the release date
   - commit it as `chore(release): 1.0.0` (skipped by `.cliff.toml`, like other chores)
-  - `git tag -a v1.0.0 -m "Dara Notes 1.0.0"` on that commit, then
-    `git push origin v1.0.0`
-  - until then, tag each test build `v1.0.0-rc.1`, `v1.0.0-rc.2` and so on, and keep them
-    (each marks what a build contained); with no Unreleased section, tag them often, so
-    the changelog doesn't fall far behind
-  - the GitHub release comes from pushing the tag, once CI makes releases (the next item);
-    until then, `gh release create v1.0.0` with the 1.0.0 section as its notes
+  - `v1.0.0` is already tagged and pushed, on the commit Apple's build came from
+  - make the GitHub release: `gh release create v1.0.0`, with the 1.0.0 section as its notes
+
+## After Launch
+
 - [ ] GitHub releases with the desktop builds, made by CI: pushing a version tag such as
   `v1.0.0` builds the Windows, Linux and macOS packages and attaches them to that tag's
   release; prerelease tags (`v1.0.0-rc.2`, `v1.1.0-beta.1`) start nothing
@@ -62,9 +28,9 @@
     repository secrets (or keep building it locally and upload it with
     `gh release upload`)
   - the release notes come from `scripts/changelog.sh notes`
-
-## After Launch
-
+  - make it a draft release, to check and publish by hand
+  - `v1.0.0` was pushed before this, so its tag won't start a build; add a version box to
+    the Actions tab run for it (also handy for retrying a failed build)
 - [ ] EU Digital Services Act: both stores are set to non-trader (App Store Connect:
   Business > Agreements > Compliance; Play Console: Manage account > Developer account >
   About you); switch to trader if Snakepit Software is ever registered (DBA, LLC) or the app
