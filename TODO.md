@@ -298,6 +298,26 @@ Not all of these will become reality.
     - open such notes as a board instead of the preview, with the raw Markdown still editable
     - read-only board (about a day), then add/check/move cards (about a week with drag and drop)
     - stays plain Markdown, so Foam can still read and edit boards
+  - [ ] card layout for any note, sharing the Kanban boards' cards; build those with this in mind
+    - a front matter option (`layout: cards`, say) shows the note as cards in the preview;
+      without it, or in Foam, it's an ordinary note
+    - each `##` heading is a card, with the text below it as the card's body
+    - for writing a book, much as in Scrivener: a folder of notes, some as cards (ideas,
+      characters) and some as ordinary prose
+    - maybe later: show a folder's notes as cards (title and a short summary from the front
+      matter), like Scrivener's corkboard
+    - maybe later: put the chapters together in order for sharing; a note that embeds each one
+      (`![[Chapter 1]]`) may already do it, so try that first
+  - [ ] custom CSS for the preview and for sharing as PDF, instead of settings for fonts, sizes
+    and spacing
+    - a CSS file in the repository, so it syncs; check whether VS Code's `markdown.styles`
+      setting can name it, so Foam's preview matches
+    - only the preview and PDF, not the editor; check it in each platform's web view
+    - for people who know CSS: no theme picker, and no support for particular themes
+    - ready-made CSS files should mostly drop in: load the file after `preview.css`, and give
+      `#content` the `markdown-body` class that GitHub-style ones look for; try a few, in dark
+      mode too
+    - an easy way to turn it off, in case a file makes notes unreadable
   - [ ] Dataview queries (a subset)
     - e.g. `LIST`/`TABLE` of notes by tag or folder, simple `WHERE` and `SORT`, rendered in the preview
     - needs a query parser and an index of front matter, tags, tasks and inline fields (`key:: value`)
