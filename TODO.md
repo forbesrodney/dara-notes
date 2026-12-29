@@ -433,20 +433,6 @@ Not all of these will become reality.
     may print the stack trace when it happens; otherwise add a crash log (the stack trace
     written to a file in the app's data folder)
 
-- a stale `.git/index.lock` stops every sync until it's deleted by hand ("index is locked")
-  - 2026-12-03, Ubuntu ARM64 VM: right after the app crashed (likely the web view error
-    above, mid-sync) or was quit during a sync; deleting the lock and restarting fixed it
-  - Git writes the lock while it changes the index and removes it after; a process that
-    dies in between leaves it behind, and JGit and libgit2 both refuse to go on
-  - the app runs one sync at a time (GitSync), so when no sync is running, a lock left in
-    its repository is stale; delete it before syncing (maybe only when it's older than a
-    minute, in case the user runs Git in that folder too), or show a plain error with a
-    button that removes it
-  - check the other lock files Git can leave (`HEAD.lock`, `refs/...lock`, `config.lock`)
-  - quitting the desktop app waits up to 20 seconds for a sync; check what happens when it
-    gives up in the middle of one, and on Android and iOS when the system stops the app
-    during a background sync
-
 ## Not Planned
 
 - Vim key bindings: they'd only make sense with a hardware keyboard, mostly on the desktop,
