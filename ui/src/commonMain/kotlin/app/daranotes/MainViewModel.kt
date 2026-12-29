@@ -188,14 +188,18 @@ class MainViewModel(val platform: AppPlatform) : ViewModel() {
      * For when the app goes to the background or quits (iOS, desktop): writes the editor's
      * unsaved text and, if there are edits not yet pushed, syncs now. The usual sync 30
      * seconds after an edit wouldn't run once the app is suspended or gone, and changes left
-     * unpushed make merge conflicts likelier. Gives up after [timeoutMillis].
+     * unpushed make merge conflicts likelier. With nothing to push, it still waits for a sync
+     * that's already running: one cut off partway can leave a Git lock file behind (see
+     * [GitSync.leftoverLockAgeMillis]). Gives up after [timeoutMillis].
      */
     suspend fun syncBeforeLeaving(timeoutMillis: Long) {
         val edit = unsavedEdit?.invoke()
         if (edit != null) withContext(ioDispatcher) { repo.write(edit.first, edit.second) }
         val pending = platform.takePendingSync() || (edit != null && settings.syncAfterEdit)
-        if (!pending || !settings.isConfigured || settings.remoteUrl.isBlank()) return
-        withTimeoutOrNull(timeoutMillis) { GitSync.sync(repo.root, settings) }
+        val push = pending && settings.isConfigured && settings.remoteUrl.isNotBlank()
+        withTimeoutOrNull(timeoutMillis) {
+            if (push) GitSync.sync(repo.root, settings) else GitSync.awaitRunning()
+        }
     }
 
     private fun afterEdit() {

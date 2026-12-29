@@ -15,6 +15,15 @@ class GitErrorsTest {
 
     @Test fun refusedPush() = assertEquals(GitErrors.REFUSED, GitErrors.hint("$url: git-receive-pack not permitted"))
 
+    @Test fun lockedIndex() {
+        // JGit's wording, then libgit2's.
+        assertEquals(GitErrors.LOCKED, GitErrors.hint("Cannot lock /notes/.git/index. Ensure that no other process"))
+        assertEquals(
+            GitErrors.LOCKED,
+            GitErrors.hint("the index is locked; this might be due to a concurrent or crashed process"),
+        )
+    }
+
     @Test fun badToken() = assertEquals(GitErrors.SIGN_IN, GitErrors.hint("$url: not authorized"))
 
     @Test fun noToken() = assertEquals(

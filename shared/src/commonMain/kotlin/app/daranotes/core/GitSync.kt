@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.FileSystem
 import okio.Path
 
 data class SyncState(
@@ -79,6 +80,14 @@ object GitSync {
     fun deviceName(s: Settings): String =
         DeviceNames.clean(s.deviceName).ifBlank { DeviceNames.clean(systemDeviceName) }.ifBlank { clientName }
 
+    /**
+     * How old a Git lock file must be before a sync treats it as left behind and deletes it
+     * (see [GitLocks]). On a computer, someone may be running Git in the notes folder, so a
+     * newer one is left alone. Android and iOS set 0: only the app can reach its folder there,
+     * and it runs one sync at a time, so a lock found before a sync is always a leftover.
+     */
+    var leftoverLockAgeMillis: Long = 10 * 60_000L
+
     /** The Git implementation; replaceable in tests. */
     var engine: GitEngine = platformGitEngine()
 
@@ -88,6 +97,9 @@ object GitSync {
 
     /** Runs [block] while no sync is touching the working tree (e.g. rewriting many files). */
     suspend fun <T> exclusive(block: () -> T): T = withContext(ioDispatcher) { mutex.withLock { block() } }
+
+    /** Waits for the sync that's running now, if any, to finish. */
+    suspend fun awaitRunning() = mutex.withLock { }
 
     /**
      * When files in [dir] were last edited (see [EditTimes]); [EditTimes.NONE] if Git can't
@@ -110,6 +122,7 @@ object GitSync {
     }
 
     private fun doSync(dir: Path, s: Settings): String {
+        runCatching { GitLocks.clearLeftover(FileSystem.SYSTEM, dir, leftoverLockAgeMillis) }
         val result = engine.sync(dir, s)
         _state.update { it.copy(conflicts = result.conflicts) }
         return result.message

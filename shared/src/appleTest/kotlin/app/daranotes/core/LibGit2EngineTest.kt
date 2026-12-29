@@ -6,6 +6,7 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
 import cnames.structs.git_repository
 import kotlinx.cinterop.CPointerVar
+import kotlinx.coroutines.runBlocking
 import libgit2.git_repository_free
 import libgit2.git_repository_init
 import okio.FileSystem
@@ -122,6 +123,26 @@ class LibGit2EngineTest {
         write(a, "note.md", "hi\n")
         assertEquals("Committed 1 file(s) locally", LibGit2Engine.sync(a, s).message)
         assertEquals("No changes", LibGit2Engine.sync(a, s).message)
+    }
+
+    @Test fun aLeftoverLockIsClearedAndTheNotesSync() = runBlocking {
+        val saved = GitSync.leftoverLockAgeMillis
+        val s = settings("Local").apply { remoteUrl = "" }
+        LibGit2Engine.cloneFresh(a, s)
+        write(a, "note.md", "hi\n")
+        write(a, ".git/index.lock", "half-written")
+        try {
+            // On a computer, a new lock may be another Git program's.
+            assertEquals(GitErrors.LOCKED, GitErrors.hint(GitSync.sync(a, s).exceptionOrNull()!!))
+            assertTrue(fs.exists(a / ".git/index.lock"))
+            // As on iOS, where only the app can reach the folder.
+            GitSync.leftoverLockAgeMillis = 0
+            assertEquals("Committed 1 file(s) locally", GitSync.sync(a, s).getOrThrow())
+            assertTrue(!fs.exists(a / ".git/index.lock"))
+            assertEquals("hi\n", read(a, "note.md"))
+        } finally {
+            GitSync.leftoverLockAgeMillis = saved
+        }
     }
 
     @Test fun editTimes() {

@@ -25,6 +25,8 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.dateWithTimeIntervalSinceNow
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /** The iOS pieces the shared UI uses. */
 class IosPlatform : AppPlatform {
@@ -72,6 +74,7 @@ class IosPlatform : AppPlatform {
  * Background sync with BGTaskScheduler. iOS runs app refresh tasks when it sees fit (usually
  * while the phone is idle and online), no sooner than the requested time.
  */
+@OptIn(ExperimentalAtomicApi::class)
 object BackgroundSync {
     /** Also listed under BGTaskSchedulerPermittedIdentifiers in iosApp/iosApp/Info.plist. */
     const val TASK_ID = "app.daranotes.sync"
@@ -84,11 +87,19 @@ object BackgroundSync {
             val refresh = task as? BGAppRefreshTask ?: return@registerForTaskWithIdentifier
             val p = platform()
             schedule(p.settings) // the next one
-            val job = scope.launch {
-                val ok = GitSync.sync(p.repoDir, p.settings).isSuccess
-                refresh.setTaskCompletedWithSuccess(ok)
+            // iOS must hear exactly once that the task ended, whichever comes first: the sync
+            // finishing or the time running out. It may stop an app that doesn't say.
+            val ended = AtomicInt(0)
+            fun end(ok: Boolean) {
+                if (ended.compareAndSet(0, 1)) refresh.setTaskCompletedWithSuccess(ok)
             }
-            refresh.expirationHandler = { job.cancel() }
+            val job = scope.launch { end(GitSync.sync(p.repoDir, p.settings).isSuccess) }
+            refresh.expirationHandler = {
+                // A sync that's still waiting for its turn is canceled. Git can't be interrupted
+                // partway: iOS suspends it, and it goes on when the app next runs.
+                job.cancel()
+                end(false)
+            }
         }
     }
 

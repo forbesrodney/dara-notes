@@ -11,6 +11,7 @@ object GitErrors {
     fun hint(message: String): String? {
         val m = message.lowercase()
         return when {
+            "index is locked" in m || "cannot lock" in m || "failed to lock file" in m -> LOCKED
             "not permitted" in m -> REFUSED
             "not authorized" in m || "authentication is required" in m || "authentication not supported" in m -> SIGN_IN
             "remote branch" in m && "not found" in m -> BRANCH
@@ -21,6 +22,8 @@ object GitErrors {
         }
     }
 
+    const val LOCKED = "Another Git program may be using your notes, or an earlier sync was cut off. " +
+        "If it was cut off, syncing works again within about 10 minutes."
     const val REFUSED = "The Git host refused access to this repository. Check that the Remote URL is your " +
         "notes repository and that the access token is allowed to read and write it (for a GitHub " +
         "fine-grained token: Repository access includes this repository, and Contents is Read and write)."

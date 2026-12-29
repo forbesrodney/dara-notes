@@ -24,6 +24,8 @@ class DaraNotesApp : Application() {
         GitSync.systemDeviceName = runCatching {
             android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.DEVICE_NAME)
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: android.os.Build.MODEL.orEmpty()
+        // Only the app can reach its storage, so any lock found before a sync is a leftover.
+        GitSync.leftoverLockAgeMillis = 0
         SyncScheduler.schedulePeriodic(this, AndroidSettings(this))
     }
 }

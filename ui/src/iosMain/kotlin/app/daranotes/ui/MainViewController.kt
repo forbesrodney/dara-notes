@@ -18,6 +18,8 @@ private val platform: IosPlatform by lazy {
     // Since iOS 16 this is the model ("iPhone", "iPad") rather than the name the owner gave
     // it; Settings can name it properly.
     GitSync.systemDeviceName = UIDevice.currentDevice.name
+    // Only the app can reach its folder, so any lock found before a sync is a leftover.
+    GitSync.leftoverLockAgeMillis = 0
     IosPlatform()
 }
 
@@ -62,8 +64,9 @@ fun startBackgroundSync() {
 fun onForeground() = vm.onForeground()
 
 /**
- * Call when the app goes to the background: pushes edits not yet synced. iOS suspends the
- * app soon after, so this asks for a little background time (about 30 seconds) to finish.
+ * Call when the app goes to the background: pushes edits not yet synced, and lets a sync
+ * that's already running finish. iOS suspends the app soon after, so this asks for a little
+ * background time (about 30 seconds).
  */
 @Suppress("unused")
 fun onBackground() {
