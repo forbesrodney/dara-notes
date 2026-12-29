@@ -1,4 +1,4 @@
-1`# Finding and organizing notes
+# Finding and organizing notes
 
 ## The note list
 
