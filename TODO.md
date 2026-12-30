@@ -12,7 +12,8 @@
   - replace `YYYY-MM-DD` with the release date
   - commit it as `chore(release): 1.0.0` (skipped by `.cliff.toml`, like other chores)
   - `v1.0.0` is already tagged and pushed, on the commit Apple's build came from
-  - make the GitHub release: `gh release create v1.0.0`, with the 1.0.0 section as its notes
+  - make the GitHub release: `gh release create v1.0.0 --latest`, with the 1.0.0 section as
+    its notes (`dictionaries` shows as Latest until then, being the only release)
 
 ## After Launch
 
@@ -31,6 +32,17 @@
   - make it a draft release, to check and publish by hand
   - `v1.0.0` was pushed before this, so its tag won't start a build; add a version box to
     the Actions tab run for it (also handy for retrying a failed build)
+  - leave the version out of the attached files' names (`dara-notes-windows-x64.msi`), so
+    links to the newest one never change:
+    `https://github.com/forbesrodney/dara-notes/releases/latest/download/<file>`
+  - mark each new version as Latest when publishing it, or those links look in the wrong
+    release
+- [ ] download buttons on the Dara Notes web page, once the release has the files
+  - Windows: straight to the `.msi`
+  - Linux: to the release page, since there are four files (`.deb` and `.rpm`, each for
+    x86-64 and ARM64)
+  - macOS: keep the Mac App Store badge as the main choice, with a small link to the `.dmg`
+    under it
 - [ ] EU Digital Services Act: both stores are set to non-trader (App Store Connect:
   Business > Agreements > Compliance; Play Console: Manage account > Developer account >
   About you); switch to trader if Snakepit Software is ever registered (DBA, LLC) or the app
@@ -47,11 +59,40 @@
 
 Not all of these will become reality.
 
-- Linux
-  - [ ] add to appropriate package managers for Ubuntu, Debian, Fedora and RedHat
-  - [ ] add to Linux Homebrew
-- macOS
-  - [ ] add to macOS Homebrew
+- Package managers, ordered by how many new people might find the app there (rules checked
+  2026-12-29); all but the first need the desktop release workflow (see After Launch)
+  - [ ] Homebrew on macOS, from our own tap (a GitHub repository with a cask file); little
+    work, and gives Mac users a one-line install, but people won't find the app through it
+    - needs only the notarized `.dmg` on a GitHub release
+    - users have to trust a tap that isn't Homebrew's own; put the command in the instructions
+    - the App Store and `.dmg` versions keep notes in different folders, so say in the
+      instructions to sync before switching
+  - [ ] Snap: Ubuntu's App Center searches the Snap Store
+    - access to saved passwords isn't connected automatically, so saving the access token
+      could fail until the user allows it; solve this first
+  - [ ] AUR (Arch Linux): a `PKGBUILD` that installs our prebuilt package, named
+    `dara-notes-bin`; must be kept up to date with each release
+  - [ ] Flathub: shown in many Linux app stores, but the hardest to get into
+    - must build from source with no network access, and very new apps are generally turned
+      down, so wait until the app has some history
+    - AI-generated code must be disclosed, and reviewers can reject the app over it
+    - the manifest and the submission can't be AI-assisted at all, so write those by hand
+    - https://docs.flathub.org/docs/for-app-authors/requirements
+  - [ ] Homebrew's official list, which `brew search` covers: normally takes 75 stars, 30
+    forks or 30 watchers, or 225, 90 or 90 if we submit it ourselves
+    - after launch, ask for stars in the README
+  - [ ] for easy installs and updates; people have to know about the app already
+    - Fedora and Red Hat: COPR, Fedora's free hosting for outside packages
+      - doesn't require Fedora's packaging guidelines, only licenses Fedora allows (check the
+        bundled Java runtime and JavaFX too)
+      - first check that repackaging our prebuilt `.rpm` is allowed; the rules don't say
+    - Ubuntu and Debian: our own signed apt repository
+      - needs a signing key, kept safe and backed up
+      - the `.deb` is probably over GitHub's 100 MB file limit, so keep it on GitHub Releases
+        and host only the index elsewhere
+    - Homebrew on Linux, from our tap; needs an AppImage, which we don't build yet
+  - not realistic: Debian's and Fedora's own repositories; Debian needs every library already
+    in Debian, and Fedora needs everything built from source
 - iOS
   - [ ] let `scripts/ios-run.sh` install on a paired iPhone too (USB or Wi-Fi), so testing on a
     device doesn't need Xcode open: build for the device with automatic signing
@@ -61,7 +102,7 @@ Not all of these will become reality.
   - [ ] properly sign build
   - [ ] add to Microsoft Store
 - General
-  - [ ] About box, after the first version (see Before Launch):
+  - [ ] About box, after the first version
     - a button that copies the version, platform and OS version, for bug reports
       - maybe also one that starts an email to support with that information at the top
         (a `mailto:` link with a subject and body); with no email app set up, the link does
