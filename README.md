@@ -297,6 +297,8 @@ each file they made.
   *What's new*). `notes` prints a release's section for the GitHub release. `full` rebuilds the
   whole file, hand-written sections included. The sections are reworded by hand for users before
   they're committed.
+- `scripts/reset-demo-repo.sh`: Puts the private dara-notes-demo repository, used for App Review,
+  back to its original notes (needs gh, signed in to an account that can push to it).
 
 The JavaScript libraries are committed, so a checkout builds without Node.js or network
 access to the CDN. To upgrade one, change its version in `fetch-vendor.sh` (or in
