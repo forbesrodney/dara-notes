@@ -266,6 +266,9 @@ each file they made.
   runs it when needed).
 - `scripts/macos-appstore.sh`: Builds the sandboxed macOS app for the Mac App Store and
   TestFlight, as a signed `.pkg`.
+- `scripts/patch-javafx-webkit.py`: Takes a private macOS call out of JavaFX's web view library,
+  which App Review rejects (JDK-8289521); `macos-appstore.sh` runs it. Not needed once a
+  JavaFX release drops the call.
 - `scripts/macos-release.sh`: Builds the signed macOS `.dmg`, notarizes it and staples the
   ticket; also zips it, for apps that won't send a `.dmg` (such as Signal).
 - `scripts/macos-dmg.sh`: Puts the packaged macOS app in a `.dmg` with a link to Applications,

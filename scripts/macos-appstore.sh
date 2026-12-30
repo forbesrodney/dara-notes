@@ -51,6 +51,11 @@ for jar in "$contents"/app/javafx-*-mac-aarch64-*.jar; do
     unzip -q -o -j "$jar" '*.dylib' -d "$work/natives" 2>/dev/null || [ $? -eq 11 ]
 done
 unzip -q -o -j "$contents"/app/jna-[0-9]*.jar 'com/sun/jna/darwin-aarch64/libjnidispatch.jnilib' -d "$work/natives"
+# App Review rejects a private function JavaFX's web view calls (JDK-8289521), so take the call
+# out, and take the original library out of its jar too (the copy next to the jars is the one
+# that loads).
+python3 scripts/patch-javafx-webkit.py "$work/natives/libjfxwebkit.dylib"
+zip -q -d "$contents"/app/javafx-web-*-mac-aarch64-*.jar libjfxwebkit.dylib
 for lib in "$work"/natives/*; do
     codesign --force --sign "$app_id" --timestamp "$lib"
     cp "$lib" "$contents/app/"
@@ -81,6 +86,21 @@ if xattr -r "$work/expanded" 2>/dev/null | grep -q com.apple.quarantine; then
     xattr -r "$work/expanded" | grep com.apple.quarantine >&2
     exit 1
 fi
+
+# Nor may the private function be left anywhere, in the files or inside the jars.
+private=cache_simulate_memory_warning_event
+app_files=$(find "$work/expanded" -type d -path '*/Contents/app' | head -1)
+[ -n "$app_files" ] || { echo "Couldn't find the app's files in the package to check them." >&2; exit 1; }
+if LC_ALL=C grep -rqa "$private" "$work/expanded"; then
+    echo "The package still refers to $private." >&2
+    exit 1
+fi
+for jar in "$app_files"/*.jar; do
+    if [ "$(unzip -p "$jar" | LC_ALL=C grep -ac "$private" || true)" != 0 ]; then
+        echo "$(basename "$jar") still refers to $private." >&2
+        exit 1
+    fi
+done
 
 echo "== Done (upload the .pkg with Transporter)"
 echo "Version: $version"
