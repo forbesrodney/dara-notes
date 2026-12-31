@@ -356,6 +356,17 @@ Not all of these will become reality.
       `filepath` inside it: `characters/$FOAM_SLUG.md` on `My Novel` makes the note in
       `My Novel/characters`; with no folder picked, it works as now (and as in Foam)
     - share the folder list with the Settings folder picker (above)
+  - [ ] count wikilinks in front matter as links, as Obsidian does, in Connections, the graph
+    and Placeholders
+    - e.g. a chapter's `characters:` list with `- "[[Jane Doe]]"` (the double quotes are
+      needed, or YAML reads the brackets as a list)
+    - today only links in the body count (`NoteParser` in `Graph.kt` skips front matter), the
+      same as Foam; renaming or moving a note already updates them
+    - Foam wouldn't show these connections; decide whether that's fine or needs a setting
+    - link definitions: still none for links only in front matter, as in Foam; other Markdown
+      viewers don't make links there anyway
+    - maybe later: suggest notes after `[[` there with the quotes added, and show the links in
+      the preview, which leaves out front matter
   - [ ] Kanban boards, compatible with Obsidian's Kanban plugin
     - a board is a note with `kanban-plugin` front matter: `##` headings are columns, list items are cards
       (check real files for the exact format, e.g. the Archive section and settings block)
