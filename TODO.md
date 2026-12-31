@@ -503,6 +503,16 @@ Not all of these will become reality.
     (`withLinkReferences`), without changing the note being typed; the lines above the
     definitions keep their numbers, but issues in the definitions themselves, and Fix all,
     need care
+- editor: when a selection covers several lines, the blank lines in it look unselected
+  - wanted: a small highlight at the start of each selected blank line, the same color as the
+    rest of the selection
+  - Compose's text field draws the selection (the app doesn't), and only behind characters, so
+    a line with none gets nothing; the blank lines are still part of the selection
+  - possible fix: draw it ourselves behind the text field in `EditorScreen.kt`: for each empty
+    line in the selection, a block about one character wide, placed with the saved
+    `textLayout`, in the theme's selection color (`LocalTextSelectionColors`)
+  - seen on macOS; check the other platforms, and that the fix doesn't draw twice on any that
+    already show blank lines
 
 ## Not Planned
 
