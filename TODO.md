@@ -17,6 +17,10 @@
 
 ## After Launch
 
+- [ ] list on <https://markdownlist.com/submit>
+- [ ] list on <https://markdown.org/apps/>
+- [ ] list on <https://www.markdowntools.com/directory>
+- [ ] post on reddit - r/Markdown, r/PKMS, ...
 - [ ] GitHub releases with the desktop builds, made by CI: pushing a version tag such as
   `v1.0.0` builds the Windows, Linux and macOS packages and attaches them to that tag's
   release; prerelease tags (`v1.0.0-rc.2`, `v1.1.0-beta.1`) start nothing
@@ -53,7 +57,97 @@
   - tick Dark Interface and Differentiate Without Color Alone
   - add others (Larger Text, VoiceOver, Voice Control and so on) only after testing them
   - an Accessibility URL is optional; add one if the website gets an accessibility page
-- [ ] list Dara Notes on <https://markdownlist.com/submit>
+
+## Known Issues
+
+- iOS: with a hardware keyboard, a dialog with a text field (New note, Rename, Move, template
+  names, Add a tag) takes two Esc presses to close; the first only drops the field's focus
+  - the first Esc never reaches the app's code (no key event, no Back event); the second
+    becomes Back, which closes the dialog
+  - Compose shows dialogs in their own view controller (`ComposeLayersViewController`), and
+    something in UIKit or Compose's iOS text input takes that first Esc there; in the editor,
+    Esc goes Back on the first press
+  - closing the dialog when its field loses focus would work, but would also close it at the
+    wrong times (switching apps); check again after Compose updates
+- iOS: with a hardware keyboard, Up and Down arrows skip empty lines (fix after the current
+  build clears Apple's review)
+  - the test note (each `.` is an empty line; the last one is where the note ends):
+
+    ```markdown
+    # blah
+    .
+    * wtf
+    * ffff
+    .
+    .
+    ffxxff     ffff       dddd
+    .
+    .
+    ```
+
+  - Down: from the middle of the `ffxxff` line, Down almost always skips the first empty
+    line and lands at the start of the last one
+  - Up: from the empty last line, Up often jumps to the start of the very first line
+    (`# blah`), past everything in between
+  - everywhere else in the note, including the empty lines after `* ffff`, Up and Down move
+    a line at a time, so it seems tied to the empty lines at the end of the note
+  - only iOS does it: the same note on macOS and Android moves a line at a time (Windows and
+    Linux not tried, but they share the macOS desktop code)
+- a brief flash when a new view opens (a note, the preview, Settings and so on), before the
+  view draws
+  - check which platforms and which views do it, and what shows in the flash (a blank or
+    wrongly colored frame, or the old view)
+  - on the desktop, the preview's first draw in the JavaFX web view flashed before; that may
+    be one cause, but not all of them
+- Desktop: opening a web view (the preview or the graph) sometimes shows an error dialog,
+  "performMeasureAndLayout called during measure layout", and the app quits when it's
+  dismissed; can't be made to happen on purpose yet
+  - 2026-12-03, Windows 11 ARM VM (VMware Fusion), the x86-64 `.msi` under emulation:
+    the first preview after launch; the preview still appeared behind the dialog; later
+    first previews, including the same note, opened fine (about 1 in 4)
+  - 2026-12-03, Ubuntu ARM64 VM on the same Mac, the native `linux-arm64` build: several
+    launches with no error on the preview, which also opened much faster than on Windows;
+    then the same error when opening the graph
+  - so it isn't Windows-only or caused by emulation; both views are a JavaFX web view in a
+    Compose `SwingPanel` (`ui/src/jvmMain/.../PlatformViews.jvm.kt`), the likeliest suspect;
+    never seen on macOS so far
+  - the message comes from Compose (layout started again while one was running); the
+    dialog shows no stack trace
+  - next: on Linux, start the app from a terminal (`/opt/dara-notes/bin/Dara\ Notes`), which
+    may print the stack trace when it happens; otherwise add a crash log (the stack trace
+    written to a file in the app's data folder)
+- markdownlint complains about a wikilink with an alias until the note has been to Preview
+  and back
+  - to reproduce: create a note, add a wikilink with an alias (`[[note|alias]]`), and
+    markdownlint complains; go to Preview, then Edit again, and the complaint is gone
+  - likely cause: Foam's link definitions at the end of the note are only updated on going to
+    Preview or leaving the note (`refreshToc` and `tidied` in `EditorScreen.kt`), but
+    markdownlint checks the text as typed
+    - a link that already has its definition (`[note]: note.md "Note"`) and then gets an
+      alias needs a new one (`[note|alias]: ...`); until Preview swaps them, the old one is
+      reported as MD053, "Unused link or image reference definition"
+    - removing or changing any wikilink that has a definition should do the same
+  - not confirmed: a new alias link in a note with no definitions yet passes markdownlint's
+    default rules, so note which rule (MD number) the app shows next time
+    - MD012 (blank lines at the end of the note) also goes away after Preview, with or
+      without an alias
+    - MD052 (missing definition) would fit too, but only with `shortcut_syntax` turned on in
+      the markdownlint config
+  - possible fix: give markdownlint the text with its definitions brought up to date
+    (`withLinkReferences`), without changing the note being typed; the lines above the
+    definitions keep their numbers, but issues in the definitions themselves, and Fix all,
+    need care
+- editor: when a selection covers several lines, the blank lines in it look unselected
+  - wanted: a small highlight at the start of each selected blank line, the same color as the
+    rest of the selection
+  - Compose's text field draws the selection (the app doesn't), and only behind characters, so
+    a line with none gets nothing; the blank lines are still part of the selection
+  - possible fix: draw it ourselves behind the text field in `EditorScreen.kt`: for each empty
+    line in the selection, a block about one character wide, placed with the saved
+    `textLayout`, in the theme's selection color (`LocalTextSelectionColors`)
+  - seen on macOS; check the other platforms, and that the fix doesn't draw twice on any that
+    already show blank lines
+- macOS desktop app (and probably Windows/Linux) can be jumpy when scrolling
 
 ## Future Ideas/Work
 
@@ -434,96 +528,10 @@ Not all of these will become reality.
       keep field definitions close to a JSON Schema subset so a library stays possible
     - Obsidian's Modal Form keeps forms in plugin settings, nothing to be compatible with;
       front matter values work with Obsidian properties and Dataview
-
-## Known Issues
-
-- iOS: with a hardware keyboard, a dialog with a text field (New note, Rename, Move, template
-  names, Add a tag) takes two Esc presses to close; the first only drops the field's focus
-  - the first Esc never reaches the app's code (no key event, no Back event); the second
-    becomes Back, which closes the dialog
-  - Compose shows dialogs in their own view controller (`ComposeLayersViewController`), and
-    something in UIKit or Compose's iOS text input takes that first Esc there; in the editor,
-    Esc goes Back on the first press
-  - closing the dialog when its field loses focus would work, but would also close it at the
-    wrong times (switching apps); check again after Compose updates
-- iOS: with a hardware keyboard, Up and Down arrows skip empty lines (fix after the current
-  build clears Apple's review)
-  - the test note (each `.` is an empty line; the last one is where the note ends):
-
-    ```markdown
-    # blah
-    .
-    * wtf
-    * ffff
-    .
-    .
-    ffxxff     ffff       dddd
-    .
-    .
-    ```
-
-  - Down: from the middle of the `ffxxff` line, Down almost always skips the first empty
-    line and lands at the start of the last one
-  - Up: from the empty last line, Up often jumps to the start of the very first line
-    (`# blah`), past everything in between
-  - everywhere else in the note, including the empty lines after `* ffff`, Up and Down move
-    a line at a time, so it seems tied to the empty lines at the end of the note
-  - only iOS does it: the same note on macOS and Android moves a line at a time (Windows and
-    Linux not tried, but they share the macOS desktop code)
-- a brief flash when a new view opens (a note, the preview, Settings and so on), before the
-  view draws
-  - check which platforms and which views do it, and what shows in the flash (a blank or
-    wrongly colored frame, or the old view)
-  - on the desktop, the preview's first draw in the JavaFX web view flashed before; that may
-    be one cause, but not all of them
-- Desktop: opening a web view (the preview or the graph) sometimes shows an error dialog,
-  "performMeasureAndLayout called during measure layout", and the app quits when it's
-  dismissed; can't be made to happen on purpose yet
-  - 2026-12-03, Windows 11 ARM VM (VMware Fusion), the x86-64 `.msi` under emulation:
-    the first preview after launch; the preview still appeared behind the dialog; later
-    first previews, including the same note, opened fine (about 1 in 4)
-  - 2026-12-03, Ubuntu ARM64 VM on the same Mac, the native `linux-arm64` build: several
-    launches with no error on the preview, which also opened much faster than on Windows;
-    then the same error when opening the graph
-  - so it isn't Windows-only or caused by emulation; both views are a JavaFX web view in a
-    Compose `SwingPanel` (`ui/src/jvmMain/.../PlatformViews.jvm.kt`), the likeliest suspect;
-    never seen on macOS so far
-  - the message comes from Compose (layout started again while one was running); the
-    dialog shows no stack trace
-  - next: on Linux, start the app from a terminal (`/opt/dara-notes/bin/Dara\ Notes`), which
-    may print the stack trace when it happens; otherwise add a crash log (the stack trace
-    written to a file in the app's data folder)
-- markdownlint complains about a wikilink with an alias until the note has been to Preview
-  and back
-  - to reproduce: create a note, add a wikilink with an alias (`[[note|alias]]`), and
-    markdownlint complains; go to Preview, then Edit again, and the complaint is gone
-  - likely cause: Foam's link definitions at the end of the note are only updated on going to
-    Preview or leaving the note (`refreshToc` and `tidied` in `EditorScreen.kt`), but
-    markdownlint checks the text as typed
-    - a link that already has its definition (`[note]: note.md "Note"`) and then gets an
-      alias needs a new one (`[note|alias]: ...`); until Preview swaps them, the old one is
-      reported as MD053, "Unused link or image reference definition"
-    - removing or changing any wikilink that has a definition should do the same
-  - not confirmed: a new alias link in a note with no definitions yet passes markdownlint's
-    default rules, so note which rule (MD number) the app shows next time
-    - MD012 (blank lines at the end of the note) also goes away after Preview, with or
-      without an alias
-    - MD052 (missing definition) would fit too, but only with `shortcut_syntax` turned on in
-      the markdownlint config
-  - possible fix: give markdownlint the text with its definitions brought up to date
-    (`withLinkReferences`), without changing the note being typed; the lines above the
-    definitions keep their numbers, but issues in the definitions themselves, and Fix all,
-    need care
-- editor: when a selection covers several lines, the blank lines in it look unselected
-  - wanted: a small highlight at the start of each selected blank line, the same color as the
-    rest of the selection
-  - Compose's text field draws the selection (the app doesn't), and only behind characters, so
-    a line with none gets nothing; the blank lines are still part of the selection
-  - possible fix: draw it ourselves behind the text field in `EditorScreen.kt`: for each empty
-    line in the selection, a block about one character wide, placed with the saved
-    `textLayout`, in the theme's selection color (`LocalTextSelectionColors`)
-  - seen on macOS; check the other platforms, and that the fix doesn't draw twice on any that
-    already show blank lines
+  - support importing images into the repo
+    - will need to show directories with images in the file listk
+    - maybe limit the size or allow resizing after import
+  - support showing a preview of a note when hovering over the wikilink
 
 ## Not Planned
 
