@@ -324,6 +324,16 @@ Not all of these will become reality.
       a local repository goes through "Save & re-clone", which deletes the local notes (check
       this on the emulator); instead, add the remote to the existing repository and push,
       handling a remote that's empty and one that already has notes
+  - [ ] optionally start a new repository with default settings and templates (after launch)
+    - the files live in this repository: settings (`.vscode/settings.json`, `cspell.json`,
+      `.markdownlint.json`) and templates (`.foam/templates`)
+    - an option on the setup screen, for a new local repository or an empty remote; never
+      replace a file that's already there
+    - bundle the files in every app at build time, from the one shared folder, as `web/` is
+      today: Android assets, desktop resources, and the Xcode project for iOS
+    - Android's build leaves out assets whose names start with a dot (check this), so store
+      them without it and add it when copying, or bundle them as a zip
+    - they go up with the first sync, like any other file
   - [ ] settings: pick a folder (Folder for new notes, Daily notes folder) with a folder picker
     instead of typing its path
     - the folders are inside the repository, so the picker must stay in the repository and
