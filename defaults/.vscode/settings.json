@@ -1,0 +1,5 @@
+{
+  "cSpell.ignorePaths": ["drafts/**"],
+  "foam.orphans.exclude": ["journal/**", "drafts/**"],
+  "foam.placeholders.exclude": ["drafts/**"]
+}
