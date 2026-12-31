@@ -459,6 +459,27 @@ Not all of these will become reality.
   - next: on Linux, start the app from a terminal (`/opt/dara-notes/bin/Dara\ Notes`), which
     may print the stack trace when it happens; otherwise add a crash log (the stack trace
     written to a file in the app's data folder)
+- markdownlint complains about a wikilink with an alias until the note has been to Preview
+  and back
+  - to reproduce: create a note, add a wikilink with an alias (`[[note|alias]]`), and
+    markdownlint complains; go to Preview, then Edit again, and the complaint is gone
+  - likely cause: Foam's link definitions at the end of the note are only updated on going to
+    Preview or leaving the note (`refreshToc` and `tidied` in `EditorScreen.kt`), but
+    markdownlint checks the text as typed
+    - a link that already has its definition (`[note]: note.md "Note"`) and then gets an
+      alias needs a new one (`[note|alias]: ...`); until Preview swaps them, the old one is
+      reported as MD053, "Unused link or image reference definition"
+    - removing or changing any wikilink that has a definition should do the same
+  - not confirmed: a new alias link in a note with no definitions yet passes markdownlint's
+    default rules, so note which rule (MD number) the app shows next time
+    - MD012 (blank lines at the end of the note) also goes away after Preview, with or
+      without an alias
+    - MD052 (missing definition) would fit too, but only with `shortcut_syntax` turned on in
+      the markdownlint config
+  - possible fix: give markdownlint the text with its definitions brought up to date
+    (`withLinkReferences`), without changing the note being typed; the lines above the
+    definitions keep their numbers, but issues in the definitions themselves, and Fix all,
+    need care
 
 ## Not Planned
 
