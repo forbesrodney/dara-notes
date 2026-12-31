@@ -529,9 +529,11 @@ Not all of these will become reality.
     - Obsidian's Modal Form keeps forms in plugin settings, nothing to be compatible with;
       front matter values work with Obsidian properties and Dataview
   - support importing images into the repo
-    - will need to show directories with images in the file listk
+    - will need to show directories with images in the file list
     - maybe limit the size or allow resizing after import
-  - support showing a preview of a note when hovering over the wikilink
+  - support showing a preview of a note when hovering over or long pressing the wikilink
+    - show the note's first lines and, if it has one, its first image, small (e.g. a character
+      note with a picture of the character)
 
 ## Not Planned
 
